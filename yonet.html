@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yönetim</title><meta name="robots" content="noindex,nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<form class="login" id="logF"><h2 style="margin:0;font-weight:600">Yönetim girişi</h2>
+<label class="form" style="display:grid;gap:5px;font-size:13px">Şifre<input type="password" id="pw" autocomplete="current-password" required></label>
+<p class="msg" id="logMsg"></p><button class="btn pri" type="submit">Giriş yap</button></form>
+
+<div id="panel" hidden style="background:var(--bg);min-height:100vh"><div class="adm">
+<div class="acts"><a href="./" target="_blank" style="color:var(--ink)">Kataloğu aç ↗</a><button class="btn" id="out" style="min-height:36px">Çıkış</button></div>
+<div id="aList"><h2>Yönetim</h2>
+<h3>Mağaza</h3>
+<form class="form" id="stF"><label>Mağaza adı (büyük yazı)<input id="sShop" maxlength="30" required></label>
+<label>Yanındaki kelime<input id="sSub" maxlength="30" placeholder="Katalog"></label>
+<div><div class="sub">Mağaza adı yazı tipi</div><div class="fonts" id="sFonts"></div></div>
+<label>Para birimi<input id="sCur" maxlength="4"></label>
+<p class="msg" id="stMsg"></p><div><button class="btn pri" type="submit">Kaydet</button></div></form>
+<div class="acts" style="align-items:end"><h3>Ürünler <span id="aCount" class="note"></span></h3><button class="btn pri" id="addBtn">+ Ürün ekle</button></div>
+<div id="pRows"></div><p class="msg" id="lMsg"></p></div>
+
+<div id="aEd" hidden><h3 id="edT">Ürün ekle</h3>
+<form class="form" id="edF">
+<div><div class="sub">Fotoğraflar <span class="note" style="display:inline">(ilki kapak olur)</span></div><div class="thumbs" id="thumbs"></div></div>
+<label>Ürün adı<input id="fName" required maxlength="60" placeholder="Örn. Saten Elbise"></label>
+<label>Fiyat<input id="fPrice" inputmode="decimal" placeholder="Örn. 1450"></label>
+<label>Kategori<input id="fCat" list="catList" maxlength="30" placeholder="Örn. Elbise"><datalist id="catList"></datalist></label>
+<div><div class="sub">Renkler</div><div id="fCols"></div></div>
+<div><div class="sub">Bedenler</div><div class="chips" id="fSizes"></div>
+<div style="display:flex;gap:8px;margin-top:8px"><input id="fNew" placeholder="Başka beden" maxlength="20"><button type="button" class="btn" id="fAddS">Ekle</button></div></div>
+<label>Açıklama<textarea id="fDesc" rows="4" maxlength="1200" placeholder="Kumaş, kalıp, detaylar…"></textarea></label>
+<label class="chk"><input type="checkbox" id="fSold">Tükendi olarak göster</label>
+<p class="msg" id="edMsg"></p>
+<div class="acts"><button type="button" class="btn" id="fCancel">Vazgeç</button><span style="display:flex;gap:8px"><button type="button" class="btn red" id="fDel" hidden>Sil</button><button class="btn pri" type="submit">Kaydet</button></span></div>
+</form></div>
+</div></div>
+<div class="busy" id="busy" hidden>Kaydediliyor…</div>
+<script src="config.js"></script><script src="ortak.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const {esc,okSrc,okCol,COLS,cName,FONTS,getFont,loadFonts,price,api}=K;
+const LET=['S','M','L','XL','XXL','3XL','Standart'],NUM=['36','38','40','42','44'],PRESET=[...LET,...NUM];
+let S=null,PW='',ed=null,tmpFont='Outfit',noPic=false,delArm=false;
+const imgsOf=p=>(p.imgs||[]).filter(okSrc);
+try{PW=sessionStorage.getItem('kpw')||''}catch(e){}
+
+async function login(pw){
+$('logMsg').textContent='Kontrol ediliyor…';
+try{await api.post({a:'giris',pw});PW=pw;try{sessionStorage.setItem('kpw',pw)}catch(e){}
+S=await api.get();$('logF').hidden=true;$('panel').hidden=false;openList()}
+catch(e){$('logMsg').textContent=e.message==='Şifre yanlış'?'Şifre yanlış.':'Bağlanılamadı: '+e.message}
+}
+$('logF').onsubmit=e=>{e.preventDefault();login($('pw').value)};
+$('out').onclick=()=>{try{sessionStorage.removeItem('kpw')}catch(e){}location.reload()};
+if(PW)login(PW);
+
+async function save(m,okText){
+$('busy').hidden=false;
+try{await api.post({a:'kaydet',pw:PW,data:S});$('busy').hidden=true;return true}
+catch(e){$('busy').hidden=true;m.className='msg';m.textContent='Kaydedilemedi: '+e.message;return false}
+}
+
+function openList(){
+const s=S.settings;$('sShop').value=s.shop;$('sSub').value=s.sub;$('sCur').value=s.cur;tmpFont=getFont(s.font)[0];
+for(let i=0;i<FONTS.length;i+=18)loadFonts(FONTS.slice(i,i+18));
+renderFonts();renderRows();$('aList').hidden=false;$('aEd').hidden=true;scrollTo(0,0);
+}
+function renderFonts(){
+const name=$('sShop').value||S.settings.shop;
+const tile=f=>`<button type="button" class="fo" data-font="${f[0]}" aria-pressed="${tmpFont===f[0]}"><span style="font-family:'${f[0]}';font-weight:${f[2]};text-transform:${f[3]?'uppercase':'none'};letter-spacing:${f[4]}">${esc(name)}</span><small>${f[0]}</small></button>`;
+$('sFonts').innerHTML=[...new Set(FONTS.map(f=>f[5]))].map(c=>`<div class="fcat">${c}</div>`+FONTS.filter(f=>f[5]===c).map(tile).join('')).join('');
+}
+$('sFonts').onclick=e=>{const b=e.target.closest('[data-font]');if(b){tmpFont=b.dataset.font;renderFonts()}};
+$('sShop').addEventListener('input',renderFonts);
+$('stF').onsubmit=async e=>{e.preventDefault();const old=S.settings;
+S.settings={shop:$('sShop').value.trim()||'Mağaza',sub:$('sSub').value.trim(),cur:$('sCur').value.trim()||'₺',font:tmpFont};
+if(await save($('stMsg'))){$('stMsg').className='msg ok';$('stMsg').textContent='Kaydedildi. Katalogda birkaç saniye içinde görünür.'}else S.settings=old};
+
+function renderRows(){
+$('aCount').textContent='('+S.products.length+')';
+const cs=[...new Set(S.products.map(p=>p.cat).filter(Boolean))];$('catList').innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join('');
+$('pRows').innerHTML=S.products.map((p,i)=>{const im=imgsOf(p)[0];return `<div class="row">${im?`<img class="t" src="${esc(im)}" alt="">`:'<div class="t"></div>'}<div><b>${esc(p.name)}</b><small>${esc(price(p,S.settings.cur))}${p.cat?' · '+esc(p.cat):''}${p.soldout?' · Tükendi':''}</small></div><div class="bs">${i?`<button data-up="${i}" aria-label="Yukarı taşı">↑</button>`:''}<button data-ed="${i}">Düzenle</button></div></div>`}).join('')||'<p class="note">Henüz ürün yok.</p>';
+}
+$('pRows').onclick=async e=>{
+const u=e.target.closest('[data-up]'),d=e.target.closest('[data-ed]');
+if(d)openEditor(S.products[+d.dataset.ed]);
+if(u){const i=+u.dataset.up,old=S.products.slice();[S.products[i-1],S.products[i]]=[S.products[i],S.products[i-1]];if(!await save($('lMsg')))S.products=old;renderRows()}
+};
+function openEditor(p){
+ed=p?JSON.parse(JSON.stringify(p)):{id:'p'+Date.now().toString(36),name:'',price:'',cat:'',desc:'',sizes:[],imgs:[],colors:[],soldout:false,isNew:true};
+ed.colors=(ed.colors||[]).filter(okCol);ed.sizes=ed.sizes||[];ed.imgs=(ed.imgs||[]).filter(okSrc);
+$('edT').textContent=ed.isNew?'Ürün ekle':'Ürünü düzenle';
+$('fName').value=ed.name;$('fPrice').value=ed.price;$('fCat').value=ed.cat||'';$('fDesc').value=ed.desc||'';$('fSold').checked=!!ed.soldout;
+$('fDel').hidden=!!ed.isNew;$('edMsg').textContent='';noPic=false;
+renderThumbs();renderSizes();renderCols();$('aList').hidden=true;$('aEd').hidden=false;scrollTo(0,0);
+}
+$('addBtn').onclick=()=>openEditor(null);
+$('fCancel').onclick=openList;
+function renderThumbs(){
+$('thumbs').innerHTML=ed.imgs.map((s,i)=>`<div class="th"><img src="${esc(s)}" alt=""><button type="button" class="rm" data-rm="${i}" aria-label="Kaldır">×</button>${i?`<button type="button" class="lf" data-lf="${i}" aria-label="Öne al">←</button>`:'<em>Kapak</em>'}</div>`).join('')+`<label class="pick">+ Fotoğraf<input type="file" id="fFile" accept="image/jpeg,image/png,image/webp,image/*" multiple></label>`;
+$('fFile').onchange=e=>addFiles([...e.target.files]);
+}
+$('thumbs').onclick=e=>{const r=e.target.closest('[data-rm]'),l=e.target.closest('[data-lf]');
+if(r){ed.imgs.splice(+r.dataset.rm,1);renderThumbs()}
+if(l){const i=+l.dataset.lf;[ed.imgs[i-1],ed.imgs[i]]=[ed.imgs[i],ed.imgs[i-1]];renderThumbs()}};
+function renderSizes(){const chip=s=>`<button type="button" aria-pressed="${ed.sizes.includes(s)}" data-ps="${esc(s)}">${esc(s)}</button>`;const extra=ed.sizes.filter(s=>!PRESET.includes(s));
+$('fSizes').innerHTML=LET.map(chip).join('')+'<span class="brk"></span>'+NUM.map(chip).join('')+(extra.length?'<span class="brk"></span>'+extra.map(chip).join(''):'')}
+$('fSizes').onclick=e=>{const b=e.target.closest('[data-ps]');if(!b)return;const s=b.dataset.ps;
+ed.sizes=ed.sizes.includes(s)?ed.sizes.filter(x=>x!==s):[...ed.sizes,s];
+const o=[...PRESET,...ed.sizes.filter(x=>!PRESET.includes(x))];ed.sizes.sort((a,b)=>o.indexOf(a)-o.indexOf(b));renderSizes()};
+$('fAddS').onclick=()=>{const v=$('fNew').value.trim();if(v&&!ed.sizes.includes(v)){ed.sizes.push(v);renderSizes()}$('fNew').value=''};
+function renderCols(){
+const custom=ed.colors.filter(c=>!cName(c));
+$('fCols').innerHTML=`<div class="pcs">${COLS.map(([c,n])=>`<button type="button" class="pc" data-pc="${c}" aria-pressed="${ed.colors.includes(c)}"><i style="background:${c}"></i>${n}</button>`).join('')}</div><div class="cl"><span class="note" style="border:0">Listede yoksa:</span>`+custom.map(c=>`<span><i style="background:${c}"></i><button type="button" data-rc="${ed.colors.indexOf(c)}" aria-label="Rengi kaldır">×</button></span>`).join('')+`<input type="color" id="fColor" value="#1a1a1a" aria-label="Renk seç"><button type="button" class="btn" id="fAddC">Rengi ekle</button></div>`;
+$('fAddC').onclick=()=>{const c=$('fColor').value;if(okCol(c)&&!ed.colors.includes(c)&&ed.colors.length<8){ed.colors.push(c);renderCols()}};
+}
+$('fCols').addEventListener('click',e=>{const b=e.target.closest('[data-rc]');if(b){ed.colors.splice(+b.dataset.rc,1);renderCols();return}
+const p=e.target.closest('[data-pc]');if(p){const c=p.dataset.pc;if(ed.colors.includes(c))ed.colors=ed.colors.filter(x=>x!==c);else if(ed.colors.length<8)ed.colors.push(c);else{$('edMsg').textContent='En fazla 8 renk seçebilirsin.';return}renderCols()}});
+
+function loadImg(f){return new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>rej(new Error('fotoğraf açılamadı'));im.src=URL.createObjectURL(f)})}
+async function shrink(f){const im=await loadImg(f);const k=Math.min(1,1400/Math.max(im.naturalWidth,im.naturalHeight));const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.84).split(',')[1]}
+async function addFiles(files){
+for(const f of files){$('edMsg').className='msg';$('edMsg').textContent='Fotoğraf yükleniyor…';
+try{const r=await api.post({a:'yukle',pw:PW,b64:await shrink(f)});if(!okSrc(r.url))throw new Error('beklenmeyen cevap');ed.imgs.push(r.url);renderThumbs();$('edMsg').textContent=''}
+catch(e){$('edMsg').textContent='Bu fotoğraf yüklenemedi ('+e.message+'). JPG veya PNG dene.'}}
+}
+$('edF').onsubmit=async e=>{e.preventDefault();
+if(!ed.imgs.length&&!noPic){$('edMsg').textContent='Fotoğraf eklemedin. Yine de kaydetmek için tekrar bas.';noPic=true;return}
+const p={id:ed.id,name:$('fName').value.trim(),price:$('fPrice').value.trim(),cat:$('fCat').value.trim(),desc:$('fDesc').value.trim(),sizes:ed.sizes,imgs:ed.imgs,colors:ed.colors,soldout:$('fSold').checked};
+const old=S.products.slice(),i=S.products.findIndex(x=>x.id===p.id);
+if(i>=0)S.products[i]=p;else S.products.unshift(p);
+if(await save($('edMsg')))openList();else S.products=old;
+};
+$('fDel').onclick=async()=>{
+if(!delArm){delArm=true;$('fDel').textContent='Emin misin?';setTimeout(()=>{delArm=false;$('fDel').textContent='Sil'},3000);return}
+const old=S.products.slice();S.products=S.products.filter(x=>x.id!==ed.id);if(await save($('edMsg')))openList();else S.products=old;
+};
+}
+</script>
+</body></html>

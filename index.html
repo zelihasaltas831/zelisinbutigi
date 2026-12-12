@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZELİŞİN BUTİĞİ · Katalog</title>
+<meta name="description" content="ZELİŞİN BUTİĞİ ürün kataloğu: elbise, etek, bluz ve daha fazlası.">
+<meta property="og:title" content="ZELİŞİN BUTİĞİ">
+<meta property="og:description" content="Katalog · Beğendiğin ürünün ve bedenin ekran görüntüsünü gönder.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://zelisinbutigi.vercel.app/og.jpg">
+<meta name="theme-color" content="#0b1a36">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<div class="page">
+<header class="nav"><nav class="l" id="cats" aria-label="Kategoriler"></nav><div class="c" id="logo"></div><div></div></header>
+<div class="hero"><h1 id="shop"></h1><span id="sub"></span></div>
+<main class="grid" id="grid"></main><p class="empty" id="empty" hidden></p>
+</div>
+<div class="ov" id="dOv" hidden role="dialog" aria-modal="true" aria-labelledby="dName">
+<div class="dtop"><button id="dBack">← Kataloğa dön</button><strong id="dLogo"></strong></div>
+<div class="dt"><div class="gal"><div class="strip" id="dStrip"></div><div class="dots" id="dDots"></div><button class="arw p" id="dPrev" aria-label="Önceki fotoğraf">‹</button><button class="arw n" id="dNext" aria-label="Sonraki fotoğraf">›</button></div>
+<div class="info"><h2 id="dName"></h2><div class="price" id="dPrice"></div><div id="dCols"></div><div id="dSizes"></div><p class="desc" id="dDesc"></p></div></div>
+</div>
+<script src="config.js"></script><script src="ortak.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const {esc,okSrc,okCol,cName,applyFont,price}=K;
+let S={settings:{shop:'',sub:'',cur:'₺'},products:[]},cat='Tümü',cur=null,sel={size:'',col:''};
+const byId=id=>S.products.find(p=>p.id===id);
+const imgsOf=p=>(p.imgs||[]).filter(okSrc);
+const pr=p=>price(p,S.settings.cur);
+
+$('grid').innerHTML=Array.from({length:8},()=>'<div class="it sk"><div class="ph"></div></div>').join('');
+
+function renderHead(){
+applyFont(S.settings.font);
+$('shop').textContent=S.settings.shop;$('sub').textContent=S.settings.sub;
+$('logo').textContent=S.settings.shop;$('dLogo').textContent=S.settings.shop;
+if(S.settings.shop)document.title=S.settings.shop+' · Katalog';
+}
+function renderCats(){
+const cs=[...new Set(S.products.map(p=>p.cat).filter(Boolean))];
+if(cat!=='Tümü'&&!cs.includes(cat))cat='Tümü';
+$('cats').innerHTML=cs.length?['Tümü',...cs].map(c=>`<button aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join(''):'';
+}
+function renderGrid(){
+const list=S.products.filter(p=>cat==='Tümü'||p.cat===cat);
+$('grid').innerHTML=list.map(p=>{const im=imgsOf(p)[0];return `<button class="it" data-open="${esc(p.id)}"><div class="ph">${im?`<img src="${esc(im)}" alt="${esc(p.name)}" loading="lazy">`:''}${p.soldout?'<span class="so">Tükendi</span>':''}</div><div class="meta"><div><div class="nm">“${esc(p.name)}”</div><div class="pr">${esc(pr(p))}</div></div><div class="sw">${(p.colors||[]).filter(okCol).slice(0,4).map(c=>`<i style="background:${c}"></i>`).join('')}</div></div></button>`}).join('');
+$('empty').hidden=S.products.length>0;$('empty').textContent='Ürünler yakında burada.';
+}
+function openDetail(id,push){
+const p=byId(id);if(!p)return;cur=p;sel={size:(p.sizes||[]).length===1?p.sizes[0]:'',col:''};
+const ims=imgsOf(p);
+$('dStrip').innerHTML=ims.map((s,i)=>`<img src="${esc(s)}" alt="${esc(p.name)} ${i+1}">`).join('');
+$('dDots').innerHTML=ims.length>1?ims.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):'';
+$('dPrev').hidden=$('dNext').hidden=ims.length<2;
+$('dName').textContent='“'+p.name+'”';$('dPrice').textContent=p.soldout?pr(p)+' · Tükendi':pr(p);
+$('dDesc').textContent=p.desc||'';renderSel();
+$('dOv').hidden=false;$('dOv').scrollTop=0;$('dStrip').scrollLeft=0;document.body.style.overflow='hidden';
+if(push)history.replaceState(null,'','#'+p.id);
+}
+function renderSel(){
+const p=cur,cols=(p.colors||[]).filter(okCol),sz=p.sizes||[];
+$('dCols').innerHTML=cols.length?`<div class="lbl">Renk${sel.col&&cName(sel.col)?': <b>'+cName(sel.col)+'</b>':''}</div><div class="cols">${cols.map(c=>`<button aria-pressed="${sel.col===c}" data-col="${c}" style="background:${c}" aria-label="Renk ${cName(c)||c}"></button>`).join('')}</div>`:'';
+$('dSizes').innerHTML=sz.length?`<div class="lbl">Beden${sel.size?': <b>'+esc(sel.size)+'</b>':''}</div><div class="szs">${sz.map(s=>`<button aria-pressed="${sel.size===s}" data-sz="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:'';
+}
+function closeDetail(){$('dOv').hidden=true;document.body.style.overflow='';cur=null;history.replaceState(null,'',location.pathname+location.search)}
+$('dBack').onclick=closeDetail;
+$('dCols').onclick=e=>{const b=e.target.closest('[data-col]');if(b){sel.col=sel.col===b.dataset.col?'':b.dataset.col;renderSel()}};
+$('dSizes').onclick=e=>{const b=e.target.closest('[data-sz]');if(b){sel.size=b.dataset.sz;renderSel()}};
+const go=d=>{const s=$('dStrip');s.scrollTo({left:s.scrollLeft+d*s.clientWidth,behavior:'smooth'})};
+$('dPrev').onclick=()=>go(-1);$('dNext').onclick=()=>go(1);
+$('dStrip').addEventListener('scroll',()=>{const s=$('dStrip'),i=Math.round(s.scrollLeft/s.clientWidth);$('dDots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===i))});
+document.addEventListener('keydown',e=>{if($('dOv').hidden)return;if(e.key==='Escape')closeDetail();if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+$('grid').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openDetail(b.dataset.open,true)};
+$('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;renderCats();renderGrid()}};
+const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&byId(h))openDetail(h,false)};
+window.addEventListener('hashchange',fromHash);
+
+K.api.get().then(d=>{S=d;renderHead();renderCats();renderGrid();fromHash()})
+.catch(()=>{$('grid').innerHTML='';$('empty').hidden=false;$('empty').textContent='Katalog şu an yüklenemedi. Biraz sonra sayfayı yenile.'});
+}
+</script>
+</body></html>
