@@ -108,3 +108,21 @@ input,textarea{font-size:16px;width:100%;padding:11px 12px;border:1px solid var(
 .busy{position:fixed;inset:0;background:rgba(11,26,54,.75);display:grid;place-items:center;color:#fff;font-size:18px;z-index:30}
 .login{max-width:380px;margin:12vh auto;background:var(--bg);padding:28px 22px;display:grid;gap:14px}
 @media(max-width:600px){.nav{grid-template-columns:1fr}.nav .c,.nav>div:last-child{display:none}}
+.ahead{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:10px}
+.ahead .top{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:760px;margin:0 auto;padding:0 16px}
+.ahead .top b{font-size:20px;font-weight:600;letter-spacing:-.02em}
+.ahead .top span{display:flex;gap:14px;align-items:center;font-size:14px}
+.ahead .top a{color:var(--ink)}
+.tabs{display:flex;gap:4px;max-width:760px;margin:8px auto 0;padding:0 16px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border-bottom:2px solid transparent;color:var(--mute);font-weight:500}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink)}
+.card{border:1px solid var(--line);padding:16px;margin-top:16px}
+.prev{border:1px solid var(--line);background:var(--tile);padding:26px 14px;text-align:center;margin-top:14px}
+.prev div{font-size:clamp(30px,7vw,52px);line-height:1;color:var(--brand);overflow-wrap:anywhere}
+.prev small{display:block;margin-top:10px;font-size:12px;color:var(--mute)}
+.fcats{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:16px 0 10px}
+.fcats button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:99px;font-size:14px}
+.fcats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fonts{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.fo span{font-size:20px}
+.savebar{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 0;margin-top:16px;display:flex;gap:10px;align-items:center;justify-content:space-between}

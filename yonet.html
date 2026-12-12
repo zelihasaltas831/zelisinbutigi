@@ -5,35 +5,49 @@
 <link rel="stylesheet" href="style.css">
 </head><body>
 <form class="login" id="logF"><h2 style="margin:0;font-weight:600">Yönetim girişi</h2>
-<label class="form" style="display:grid;gap:5px;font-size:13px">Şifre<input type="password" id="pw" autocomplete="current-password" required></label>
+<label style="display:grid;gap:5px;font-size:13px">Şifre<input type="password" id="pw" autocomplete="current-password" required></label>
 <p class="msg" id="logMsg"></p><button class="btn pri" type="submit">Giriş yap</button></form>
 
-<div id="panel" hidden style="background:var(--bg);min-height:100vh"><div class="adm">
-<div class="acts"><a href="./" target="_blank" style="color:var(--ink)">Kataloğu aç ↗</a><button class="btn" id="out" style="min-height:36px">Çıkış</button></div>
-<div id="aList"><h2>Yönetim</h2>
-<h3>Mağaza</h3>
-<form class="form" id="stF"><label>Mağaza adı (büyük yazı)<input id="sShop" maxlength="30" required></label>
-<label>Yanındaki kelime<input id="sSub" maxlength="30" placeholder="Katalog"></label>
-<div><div class="sub">Mağaza adı yazı tipi</div><div class="fonts" id="sFonts"></div></div>
+<div id="panel" hidden style="background:var(--bg);min-height:100vh">
+<header class="ahead"><div class="top"><b id="hShop">Yönetim</b><span><a href="./" target="_blank">Kataloğu aç ↗</a><button id="out">Çıkış</button></span></div>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="urun" aria-selected="true">Ürünler</button><button role="tab" data-tab="magaza" aria-selected="false">Mağaza bilgileri</button><button role="tab" data-tab="font" aria-selected="false">Yazı tipi</button></nav></header>
+<div class="adm">
+
+<section id="t-urun">
+<div class="acts" style="margin-top:8px"><h3 style="margin:12px 0">Ürünler <span id="aCount" class="note"></span></h3><button class="btn pri" id="addBtn">+ Ürün ekle</button></div>
+<div id="pRows"></div><p class="msg" id="lMsg"></p>
+</section>
+
+<section id="t-magaza" hidden>
+<form class="form card" id="stF"><label>Mağaza adı (büyük yazı)<input id="sShop" maxlength="30" required></label>
+<label>Altındaki kelime<input id="sSub" maxlength="30" placeholder="Katalog"></label>
 <label>Para birimi<input id="sCur" maxlength="4"></label>
 <p class="msg" id="stMsg"></p><div><button class="btn pri" type="submit">Kaydet</button></div></form>
-<div class="acts" style="align-items:end"><h3>Ürünler <span id="aCount" class="note"></span></h3><button class="btn pri" id="addBtn">+ Ürün ekle</button></div>
-<div id="pRows"></div><p class="msg" id="lMsg"></p></div>
+</section>
 
-<div id="aEd" hidden><h3 id="edT">Ürün ekle</h3>
+<section id="t-font" hidden>
+<div class="prev"><div id="fPrev"></div><small id="fPrevName"></small></div>
+<div class="fcats" id="fCats"></div>
+<div class="fonts" id="sFonts"></div>
+<div class="savebar"><p class="msg" id="fMsg"></p><button class="btn pri" id="fSave">Bu yazı tipini kaydet</button></div>
+</section>
+
+<section id="aEd" hidden><h3 id="edT">Ürün ekle</h3>
 <form class="form" id="edF">
-<div><div class="sub">Fotoğraflar <span class="note" style="display:inline">(ilki kapak olur)</span></div><div class="thumbs" id="thumbs"></div></div>
+<div class="card" style="margin-top:0"><div class="sub">Fotoğraflar <span class="note" style="display:inline">(ilki kapak olur)</span></div><div class="thumbs" id="thumbs"></div></div>
+<div class="card form" style="margin-top:0">
 <label>Ürün adı<input id="fName" required maxlength="60" placeholder="Örn. Saten Elbise"></label>
 <label>Fiyat<input id="fPrice" inputmode="decimal" placeholder="Örn. 1450"></label>
 <label>Kategori<input id="fCat" list="catList" maxlength="30" placeholder="Örn. Elbise"><datalist id="catList"></datalist></label>
-<div><div class="sub">Renkler</div><div id="fCols"></div></div>
-<div><div class="sub">Bedenler</div><div class="chips" id="fSizes"></div>
+<label>Açıklama<textarea id="fDesc" rows="3" maxlength="1200" placeholder="Kumaş, kalıp, detaylar…"></textarea></label>
+</div>
+<div class="card" style="margin-top:0"><div class="sub">Bedenler</div><div class="chips" id="fSizes"></div>
 <div style="display:flex;gap:8px;margin-top:8px"><input id="fNew" placeholder="Başka beden" maxlength="20"><button type="button" class="btn" id="fAddS">Ekle</button></div></div>
-<label>Açıklama<textarea id="fDesc" rows="4" maxlength="1200" placeholder="Kumaş, kalıp, detaylar…"></textarea></label>
-<label class="chk"><input type="checkbox" id="fSold">Tükendi olarak göster</label>
-<p class="msg" id="edMsg"></p>
-<div class="acts"><button type="button" class="btn" id="fCancel">Vazgeç</button><span style="display:flex;gap:8px"><button type="button" class="btn red" id="fDel" hidden>Sil</button><button class="btn pri" type="submit">Kaydet</button></span></div>
-</form></div>
+<div class="card" style="margin-top:0"><div class="sub">Renkler</div><div id="fCols"></div></div>
+<label class="chk card" style="margin-top:0"><input type="checkbox" id="fSold">Tükendi olarak göster</label>
+<div class="savebar"><button type="button" class="btn" id="fCancel">Vazgeç</button><span class="msg" id="edMsg" style="flex:1"></span><span style="display:flex;gap:8px"><button type="button" class="btn red" id="fDel" hidden>Sil</button><button class="btn pri" type="submit">Kaydet</button></span></div>
+</form></section>
+
 </div></div>
 <div class="busy" id="busy" hidden>Kaydediliyor…</div>
 <script src="config.js"></script><script src="ortak.js"></script>
@@ -42,46 +56,64 @@
 const $=id=>document.getElementById(id);
 const {esc,okSrc,okCol,COLS,cName,FONTS,getFont,loadFonts,price,api}=K;
 const LET=['S','M','L','XL','XXL','3XL','Standart'],NUM=['36','38','40','42','44'],PRESET=[...LET,...NUM];
-let S=null,PW='',ed=null,tmpFont='Outfit',noPic=false,delArm=false;
+const FCATS=[...new Set(FONTS.map(f=>f[5]))];
+let S=null,PW='',ed=null,tmpFont='Outfit',fcat=FCATS[0],tab='urun',noPic=false,delArm=false,fontsLoaded=false;
 const imgsOf=p=>(p.imgs||[]).filter(okSrc);
 try{PW=sessionStorage.getItem('kpw')||''}catch(e){}
 
 async function login(pw){
 $('logMsg').textContent='Kontrol ediliyor…';
 try{await api.post({a:'giris',pw});PW=pw;try{sessionStorage.setItem('kpw',pw)}catch(e){}
-S=await api.get();$('logF').hidden=true;$('panel').hidden=false;openList()}
+S=await api.get();$('logF').hidden=true;$('panel').hidden=false;$('hShop').textContent=S.settings.shop;showTab('urun')}
 catch(e){$('logMsg').textContent=e.message==='Şifre yanlış'?'Şifre yanlış.':'Bağlanılamadı: '+e.message}
 }
 $('logF').onsubmit=e=>{e.preventDefault();login($('pw').value)};
 $('out').onclick=()=>{try{sessionStorage.removeItem('kpw')}catch(e){}location.reload()};
 if(PW)login(PW);
 
-async function save(m,okText){
+async function save(m){
 $('busy').hidden=false;
 try{await api.post({a:'kaydet',pw:PW,data:S});$('busy').hidden=true;return true}
 catch(e){$('busy').hidden=true;m.className='msg';m.textContent='Kaydedilemedi: '+e.message;return false}
 }
+const ok=(m,t)=>{m.className='msg ok';m.textContent=t;setTimeout(()=>{if(m.textContent===t)m.textContent=''},4000)};
 
-function openList(){
-const s=S.settings;$('sShop').value=s.shop;$('sSub').value=s.sub;$('sCur').value=s.cur;tmpFont=getFont(s.font)[0];
-for(let i=0;i<FONTS.length;i+=18)loadFonts(FONTS.slice(i,i+18));
-renderFonts();renderRows();$('aList').hidden=false;$('aEd').hidden=true;scrollTo(0,0);
+/* sekmeler */
+function showTab(t){
+tab=t;$('aEd').hidden=true;
+document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
+['urun','magaza','font'].forEach(x=>$('t-'+x).hidden=x!==t);
+if(t==='urun')renderRows();
+if(t==='magaza'){const s=S.settings;$('sShop').value=s.shop;$('sSub').value=s.sub;$('sCur').value=s.cur;$('stMsg').textContent=''}
+if(t==='font'){tmpFont=getFont(S.settings.font)[0];fcat=getFont(tmpFont)[5];$('fMsg').textContent='';if(!fontsLoaded){for(let i=0;i<FONTS.length;i+=18)loadFonts(FONTS.slice(i,i+18));fontsLoaded=true}renderFonts()}
+scrollTo(0,0);
 }
-function renderFonts(){
-const name=$('sShop').value||S.settings.shop;
-const tile=f=>`<button type="button" class="fo" data-font="${f[0]}" aria-pressed="${tmpFont===f[0]}"><span style="font-family:'${f[0]}';font-weight:${f[2]};text-transform:${f[3]?'uppercase':'none'};letter-spacing:${f[4]}">${esc(name)}</span><small>${f[0]}</small></button>`;
-$('sFonts').innerHTML=[...new Set(FONTS.map(f=>f[5]))].map(c=>`<div class="fcat">${c}</div>`+FONTS.filter(f=>f[5]===c).map(tile).join('')).join('');
-}
-$('sFonts').onclick=e=>{const b=e.target.closest('[data-font]');if(b){tmpFont=b.dataset.font;renderFonts()}};
-$('sShop').addEventListener('input',renderFonts);
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
+
+/* mağaza */
 $('stF').onsubmit=async e=>{e.preventDefault();const old=S.settings;
-S.settings={shop:$('sShop').value.trim()||'Mağaza',sub:$('sSub').value.trim(),cur:$('sCur').value.trim()||'₺',font:tmpFont};
-if(await save($('stMsg'))){$('stMsg').className='msg ok';$('stMsg').textContent='Kaydedildi. Katalogda birkaç saniye içinde görünür.'}else S.settings=old};
+S.settings=Object.assign({},old,{shop:$('sShop').value.trim()||'Mağaza',sub:$('sSub').value.trim(),cur:$('sCur').value.trim()||'₺'});
+if(await save($('stMsg'))){$('hShop').textContent=S.settings.shop;ok($('stMsg'),'Kaydedildi.')}else S.settings=old};
 
+/* yazı tipi */
+const fstyle=f=>`font-family:'${f[0]}';font-weight:${f[2]};text-transform:${f[3]?'uppercase':'none'};letter-spacing:${f[4]}`;
+function renderFonts(){
+const f=getFont(tmpFont);
+$('fPrev').style.cssText=fstyle(f);$('fPrev').textContent=S.settings.shop;
+$('fPrevName').textContent='Seçili: '+f[0]+(f[0]===getFont(S.settings.font)[0]?' (şu an kullanılan)':'');
+$('fCats').innerHTML=FCATS.map(c=>`<button aria-pressed="${c===fcat}" data-fc="${esc(c)}">${esc(c)} <span class="note" style="display:inline">${FONTS.filter(x=>x[5]===c).length}</span></button>`).join('');
+$('sFonts').innerHTML=FONTS.filter(x=>x[5]===fcat).map(x=>`<button type="button" class="fo" data-font="${x[0]}" aria-pressed="${tmpFont===x[0]}"><span style="${fstyle(x)}">${esc(S.settings.shop)}</span><small>${x[0]}</small></button>`).join('');
+}
+$('fCats').onclick=e=>{const b=e.target.closest('[data-fc]');if(b){fcat=b.dataset.fc;renderFonts()}};
+$('sFonts').onclick=e=>{const b=e.target.closest('[data-font]');if(b){tmpFont=b.dataset.font;renderFonts()}};
+$('fSave').onclick=async()=>{const old=S.settings;S.settings=Object.assign({},old,{font:tmpFont});
+if(await save($('fMsg'))){ok($('fMsg'),'Kaydedildi.');renderFonts()}else S.settings=old};
+
+/* ürünler */
 function renderRows(){
 $('aCount').textContent='('+S.products.length+')';
 const cs=[...new Set(S.products.map(p=>p.cat).filter(Boolean))];$('catList').innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join('');
-$('pRows').innerHTML=S.products.map((p,i)=>{const im=imgsOf(p)[0];return `<div class="row">${im?`<img class="t" src="${esc(im)}" alt="">`:'<div class="t"></div>'}<div><b>${esc(p.name)}</b><small>${esc(price(p,S.settings.cur))}${p.cat?' · '+esc(p.cat):''}${p.soldout?' · Tükendi':''}</small></div><div class="bs">${i?`<button data-up="${i}" aria-label="Yukarı taşı">↑</button>`:''}<button data-ed="${i}">Düzenle</button></div></div>`}).join('')||'<p class="note">Henüz ürün yok.</p>';
+$('pRows').innerHTML=S.products.map((p,i)=>{const im=imgsOf(p)[0];return `<div class="row">${im?`<img class="t" src="${esc(im)}" alt="">`:'<div class="t"></div>'}<div><b>${esc(p.name)}</b><small>${esc(price(p,S.settings.cur))}${p.cat?' · '+esc(p.cat):''}${p.soldout?' · Tükendi':''}</small></div><div class="bs">${i?`<button data-up="${i}" aria-label="Yukarı taşı">↑</button>`:''}<button data-ed="${i}">Düzenle</button></div></div>`}).join('')||'<p class="note" style="padding:30px 0;text-align:center">Henüz ürün yok. “+ Ürün ekle” ile başla.</p>';
 }
 $('pRows').onclick=async e=>{
 const u=e.target.closest('[data-up]'),d=e.target.closest('[data-ed]');
@@ -94,10 +126,10 @@ ed.colors=(ed.colors||[]).filter(okCol);ed.sizes=ed.sizes||[];ed.imgs=(ed.imgs||
 $('edT').textContent=ed.isNew?'Ürün ekle':'Ürünü düzenle';
 $('fName').value=ed.name;$('fPrice').value=ed.price;$('fCat').value=ed.cat||'';$('fDesc').value=ed.desc||'';$('fSold').checked=!!ed.soldout;
 $('fDel').hidden=!!ed.isNew;$('edMsg').textContent='';noPic=false;
-renderThumbs();renderSizes();renderCols();$('aList').hidden=true;$('aEd').hidden=false;scrollTo(0,0);
+renderThumbs();renderSizes();renderCols();$('t-urun').hidden=true;$('aEd').hidden=false;scrollTo(0,0);
 }
 $('addBtn').onclick=()=>openEditor(null);
-$('fCancel').onclick=openList;
+$('fCancel').onclick=()=>showTab('urun');
 function renderThumbs(){
 $('thumbs').innerHTML=ed.imgs.map((s,i)=>`<div class="th"><img src="${esc(s)}" alt=""><button type="button" class="rm" data-rm="${i}" aria-label="Kaldır">×</button>${i?`<button type="button" class="lf" data-lf="${i}" aria-label="Öne al">←</button>`:'<em>Kapak</em>'}</div>`).join('')+`<label class="pick">+ Fotoğraf<input type="file" id="fFile" accept="image/jpeg,image/png,image/webp,image/*" multiple></label>`;
 $('fFile').onchange=e=>addFiles([...e.target.files]);
@@ -131,11 +163,11 @@ if(!ed.imgs.length&&!noPic){$('edMsg').textContent='Fotoğraf eklemedin. Yine de
 const p={id:ed.id,name:$('fName').value.trim(),price:$('fPrice').value.trim(),cat:$('fCat').value.trim(),desc:$('fDesc').value.trim(),sizes:ed.sizes,imgs:ed.imgs,colors:ed.colors,soldout:$('fSold').checked};
 const old=S.products.slice(),i=S.products.findIndex(x=>x.id===p.id);
 if(i>=0)S.products[i]=p;else S.products.unshift(p);
-if(await save($('edMsg')))openList();else S.products=old;
+if(await save($('edMsg'))){showTab('urun');ok($('lMsg'),'Kaydedildi.')}else S.products=old;
 };
 $('fDel').onclick=async()=>{
 if(!delArm){delArm=true;$('fDel').textContent='Emin misin?';setTimeout(()=>{delArm=false;$('fDel').textContent='Sil'},3000);return}
-const old=S.products.slice();S.products=S.products.filter(x=>x.id!==ed.id);if(await save($('edMsg')))openList();else S.products=old;
+const old=S.products.slice();S.products=S.products.filter(x=>x.id!==ed.id);if(await save($('edMsg')))showTab('urun');else S.products=old;
 };
 }
 </script>
