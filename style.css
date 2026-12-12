@@ -14,7 +14,7 @@ input,textarea{font-size:16px;width:100%;padding:11px 12px;border:1px solid var(
 .nav .l button{flex:none;min-height:36px;color:var(--mute)}
 .nav .l button[aria-pressed=true]{color:var(--ink);font-weight:600}
 .nav .c{font-family:var(--lf,Outfit),Outfit,sans-serif;font-weight:var(--lw,700);font-size:18px;letter-spacing:-.01em;text-transform:var(--lu,uppercase)}
-.hero{display:flex;align-items:flex-end;justify-content:center;text-align:center;flex-wrap:wrap;gap:6px 16px;margin:clamp(40px,8vw,90px) 0 clamp(36px,6vw,64px);padding-bottom:clamp(28px,5vw,52px);border-bottom:1px solid var(--line)}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin:clamp(40px,8vw,90px) 0 clamp(36px,6vw,64px);padding-bottom:clamp(28px,5vw,52px);border-bottom:1px solid var(--line)}
 .hero h1{margin:0;font-family:var(--lf,Outfit),Outfit,sans-serif;font-weight:var(--lw,700);font-size:clamp(52px,11vw,104px);line-height:.95;letter-spacing:var(--lt,-.055em);color:var(--brand);text-transform:var(--lu,uppercase)}
 .hero span{font-weight:500;font-size:clamp(28px,5.4vw,50px);letter-spacing:-.04em;line-height:1}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 8px}
