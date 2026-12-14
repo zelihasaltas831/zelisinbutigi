@@ -32,6 +32,14 @@
 <div class="gl">
 <div class="gl-l">
 <details class="acc" open><summary>Başlık animasyonu <span id="sAnim"></span></summary><div class="anims" id="fAnims"></div></details>
+<details class="acc"><summary>Başlık aralıkları <span id="sTs"></span></summary>
+<div class="ts">
+<label><div>Satır aralığı <output id="oLh"></output></div><input type="range" id="tLh" min="0.85" max="1.7" step="0.01"></label>
+<label><div>Harf aralığı <output id="oLs"></output></div><input type="range" id="tLs" min="-0.08" max="0.4" step="0.01"></label>
+<label><div>Yazı boyutu <output id="oSz"></output></div><input type="range" id="tSz" min="0.6" max="1.4" step="0.01"></label>
+<label><div>"Katalog" yazısıyla arası <output id="oGap"></output></div><input type="range" id="tGap" min="0" max="40" step="1"></label>
+<div class="presets"><button type="button" data-tp="sik">Sıkı</button><button type="button" data-tp="normal">Normal</button><button type="button" data-tp="ferah">Ferah</button><button type="button" data-tp="genis">Çok geniş</button><button type="button" data-tp="sifirla">Sıfırla</button></div>
+</div></details>
 <details class="acc"><summary>Yılbaşı süsü <span id="sYb"></span></summary><p class="note">Seçtiğin süs yandaki önizlemede hemen görünür. Kaydetmeden müşteriler görmez. Sezon bitince “Kapalı”yı seç.</p><div class="anims ybs" id="fYb"></div></details>
 <details class="acc"><summary>Yazı tipi <span id="sFont"></span></summary><div class="fcats" id="fCats"></div><div class="fonts" id="sFonts"></div></details>
 </div>
@@ -65,7 +73,7 @@ const $=id=>document.getElementById(id);
 const {esc,okSrc,okCol,COLS,cName,FONTS,getFont,loadFonts,price,api}=K;
 const LET=['S','M','L','XL','XXL','3XL','Standart'],NUM=['36','38','40','42','44'],PRESET=[...LET,...NUM];
 const FCATS=[...new Set(FONTS.map(f=>f[5]))];
-let tmpYb='yok',tmpAnim='dalga',S=null,PW='',ed=null,tmpFont='Outfit',fcat=FCATS[0],tab='urun',noPic=false,delArm=false,fontsLoaded=false;
+let tmpTs=null,tmpYb='yok',tmpAnim='dalga',S=null,PW='',ed=null,tmpFont='Outfit',fcat=FCATS[0],tab='urun',noPic=false,delArm=false,fontsLoaded=false;
 const imgsOf=p=>(p.imgs||[]).filter(okSrc);
 try{PW=sessionStorage.getItem('kpw')||''}catch(e){}
 
@@ -93,7 +101,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected
 ['urun','magaza','font'].forEach(x=>$('t-'+x).hidden=x!==t);
 if(t==='urun')renderRows();
 if(t==='magaza'){const s=S.settings;$('sShop').value=s.shop;$('sSub').value=s.sub;$('sCur').value=s.cur;$('sWa').value=s.wa||'';$('sSideL').value=s.sideL!=null?s.sideL:'';$('sSideR').value=s.sideR!=null?s.sideR:'';$('stMsg').textContent=''}
-if(t==='font'){tmpFont=getFont(S.settings.font)[0];tmpAnim=S.settings.anim||'dalga';tmpYb=S.settings.yb||'yok';fcat=getFont(tmpFont)[5];$('fMsg').textContent='';if(!fontsLoaded){for(let i=0;i<FONTS.length;i+=18)loadFonts(FONTS.slice(i,i+18));fontsLoaded=true}renderFonts()}
+if(t==='font'){tmpFont=getFont(S.settings.font)[0];tmpAnim=S.settings.anim||'dalga';tmpYb=S.settings.yb||'yok';tmpTs=Object.assign({},K.TS0,S.settings.ts||{});fcat=getFont(tmpFont)[5];$('fMsg').textContent='';if(!fontsLoaded){for(let i=0;i<FONTS.length;i+=18)loadFonts(FONTS.slice(i,i+18));fontsLoaded=true}renderFonts()}
 scrollTo(0,0);
 }
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
@@ -111,19 +119,26 @@ const f=getFont(tmpFont);
 $('sAnim').textContent=(K.ANIMS.find(a=>a[0]===tmpAnim)||['','Dalga'])[1];
 $('sYb').textContent=(K.YB.find(a=>a[0]===tmpYb)||['','Kapalı'])[1];
 $('sFont').textContent=f[0];
+const lsv=tmpTs.ls===null?parseFloat(f[4])||0:tmpTs.ls;
+$('tLh').value=tmpTs.lh;$('tLs').value=lsv;$('tSz').value=tmpTs.sz;$('tGap').value=tmpTs.gap;
+$('oLh').textContent=(+tmpTs.lh).toFixed(2);$('oLs').textContent=(+lsv).toFixed(2)+' em';$('oSz').textContent=Math.round(tmpTs.sz*100)+'%';$('oGap').textContent=tmpTs.gap+' px';
+$('sTs').textContent=tmpTs.lh<1.02?'Sıkı':tmpTs.lh<1.25?'Normal':'Ferah';
 $('fYb').innerHTML=K.YB.map(a=>`<button type="button" class="an" data-yb="${a[0]}" aria-pressed="${tmpYb===a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('');
 $('fAnims').innerHTML=K.ANIMS.map(a=>`<button type="button" class="an" data-an="${a[0]}" aria-pressed="${tmpAnim===a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('');
 $('fCats').innerHTML=FCATS.map(c=>`<button aria-pressed="${c===fcat}" data-fc="${esc(c)}">${esc(c)} <span class="note" style="display:inline">${FONTS.filter(x=>x[5]===c).length}</span></button>`).join('');
 $('sFonts').innerHTML=FONTS.filter(x=>x[5]===fcat).map(x=>`<button type="button" class="fo" data-font="${x[0]}" aria-pressed="${tmpFont===x[0]}"><span style="${fstyle(x)}">${esc(S.settings.shop)}</span><small>${x[0]}</small></button>`).join('');
 pushPreview();
 }
-function pushPreview(){const w=$('pv').contentWindow;if(w)try{w.postMessage({t:'pv',s:{font:tmpFont,anim:tmpAnim,yb:tmpYb}},location.origin)}catch(e){}}
+const TP={sik:{lh:.95,ls:-.02,gap:0},normal:{lh:1.12,ls:null,gap:4},ferah:{lh:1.3,ls:.04,gap:10},genis:{lh:1.45,ls:.14,gap:18},sifirla:Object.assign({},K.TS0)};
+['tLh','tLs','tSz','tGap'].forEach(id=>$(id).addEventListener('input',e=>{const k={tLh:'lh',tLs:'ls',tSz:'sz',tGap:'gap'}[id];tmpTs[k]=+e.target.value;renderFonts()}));
+document.querySelector('.ts .presets').onclick=e=>{const b=e.target.closest('[data-tp]');if(b){tmpTs=Object.assign({},tmpTs,TP[b.dataset.tp]);renderFonts()}};
+function pushPreview(){const w=$('pv').contentWindow;if(w)try{w.postMessage({t:'pv',s:{font:tmpFont,anim:tmpAnim,yb:tmpYb,ts:tmpTs}},location.origin)}catch(e){}}
 $('pv').addEventListener('load',()=>{pushPreview();setTimeout(pushPreview,1500);setTimeout(pushPreview,4000)});
 $('fCats').onclick=e=>{const b=e.target.closest('[data-fc]');if(b){fcat=b.dataset.fc;renderFonts()}};
 $('fYb').onclick=e=>{const b=e.target.closest('[data-yb]');if(b&&!e.target.closest('a')){tmpYb=b.dataset.yb;renderFonts()}};
 $('fAnims').onclick=e=>{const b=e.target.closest('[data-an]');if(b){tmpAnim=b.dataset.an;renderFonts()}};
 $('sFonts').onclick=e=>{const b=e.target.closest('[data-font]');if(b){tmpFont=b.dataset.font;renderFonts()}};
-$('fSave').onclick=async()=>{const old=S.settings;S.settings=Object.assign({},old,{font:tmpFont,anim:tmpAnim,yb:tmpYb});
+$('fSave').onclick=async()=>{const old=S.settings;S.settings=Object.assign({},old,{font:tmpFont,anim:tmpAnim,yb:tmpYb,ts:tmpTs});
 if(await save($('fMsg'))){ok($('fMsg'),'Kaydedildi.');renderFonts()}else S.settings=old};
 
 /* ürünler */

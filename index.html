@@ -28,7 +28,7 @@
 const $=id=>document.getElementById(id);
 const {esc,okSrc,okCol,cName,applyFont,price}=K;
 let PV={};
-window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data||{};if(m.t!=='pv'||!m.s)return;PV=m.s;if(S.products.length||S.settings.shop){S.settings=Object.assign({},S.settings,PV);renderHead()}});
+window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data||{};if(m.t!=='pv'||!m.s)return;const same=PV.font===m.s.font&&PV.anim===m.s.anim&&PV.yb===m.s.yb;PV=m.s;if(S.products.length||S.settings.shop){S.settings=Object.assign({},S.settings,PV);if(same)K.applyTS(PV.ts);else renderHead()}});
 let S={settings:{shop:'',sub:'',cur:'₺'},products:[]},cat='Tümü',cur=null,sel={size:'',col:''};
 const byId=id=>S.products.find(p=>p.id===id);
 const imgsOf=p=>(p.imgs||[]).filter(okSrc);
@@ -40,7 +40,7 @@ function renderHead(){
 const q=new URLSearchParams(location.search).get('tema');
 const th=K.applyTheme(q||S.settings.tema);
 applyFont(q?th[3]:S.settings.font);
-K.title($('shop'),S.settings.shop,S.settings.anim);
+K.applyTS(S.settings.ts);K.title($('shop'),S.settings.shop,S.settings.anim);
 K.decor(new URLSearchParams(location.search).get('yb')||S.settings.yb||'yok',document.querySelector('.page'),document.querySelector('.hero'));$('sub').textContent=S.settings.sub;
 $('logo').textContent=S.settings.shop;$('dLogo').textContent=S.settings.shop;
 if(S.settings.shop)document.title=S.settings.shop+' · Katalog';

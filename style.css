@@ -15,7 +15,7 @@ input,textarea{font-size:16px;width:100%;padding:11px 12px;border:1px solid var(
 .nav .l button[aria-pressed=true]{color:var(--ink);font-weight:600}
 .nav .c{font-family:var(--lf,Outfit),Outfit,sans-serif;font-weight:var(--lw,700);font-size:18px;letter-spacing:-.01em;text-transform:var(--lu,uppercase)}
 .hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin:clamp(40px,8vw,90px) 0 clamp(36px,6vw,64px);padding-bottom:clamp(28px,5vw,52px);border-bottom:1px solid var(--line)}
-.hero h1{margin:0;font-family:var(--lf,Outfit),Outfit,sans-serif;font-weight:var(--lw,700);font-size:clamp(52px,11vw,104px);line-height:.95;letter-spacing:var(--lt,-.055em);color:var(--brand);text-transform:var(--lu,uppercase)}
+.hero h1{margin:0;font-family:var(--lf,Outfit),Outfit,sans-serif;font-weight:var(--lw,700);font-size:calc(clamp(52px,11vw,104px) * var(--tsz,1));line-height:var(--tlh,1.12);letter-spacing:var(--tls,var(--lt,-.055em));color:var(--brand);text-transform:var(--lu,uppercase)}
 .hero span{font-weight:500;font-size:clamp(28px,5.4vw,50px);letter-spacing:-.04em;line-height:1}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 8px}
 @media(min-width:760px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 10px}}
@@ -378,3 +378,13 @@ body{font-family:var(--bf,"Outfit"),system-ui,sans-serif}
 @media(max-width:860px){.gl{grid-template-columns:1fr}.gl-r{order:-1;position:sticky;top:96px;z-index:4;background:var(--bg);padding-bottom:8px}.phone{height:44vh;border-width:6px;border-radius:20px}}
 .yb-pk span{white-space:nowrap}
 @media(max-width:420px){.yb-pk{gap:8px}.yb-pk span,.ybt-senlik .yb-pk span{letter-spacing:.14em;font-size:12px;padding:10px 16px}}
+
+/* başlık ayarları (panel) */
+.hero span#sub{margin-top:var(--tgap,4px)}
+.ts{display:grid;gap:16px;margin:14px 16px 16px}
+.ts label{display:grid;gap:6px;font-size:13px;font-weight:500}
+.ts label div{display:flex;justify-content:space-between;align-items:center}
+.ts output{font-weight:400;color:var(--mute);font-variant-numeric:tabular-nums}
+.ts input[type=range]{width:100%;padding:0;border:0;height:32px;accent-color:var(--ink)}
+.ts .presets{display:flex;gap:6px;flex-wrap:wrap}
+.ts .presets button{min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:99px;font-size:13px}
