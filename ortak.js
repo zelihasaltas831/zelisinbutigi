@@ -129,7 +129,7 @@ window.K = (() => {
       tick(); ybTimer = setInterval(tick, 1000);
     }
   };
-  const TS0 = { sz: 1, lh: 1.12, ls: null, gap: 4 };
+  const TS0 = { sz: 1, lh: 1.3, ls: null, gap: 6 };
   const applyTS = ts => { const t = Object.assign({}, TS0, ts || {}), st = document.documentElement.style;
     st.setProperty('--tsz', t.sz); st.setProperty('--tlh', t.lh); st.setProperty('--tgap', t.gap + 'px');
     if (t.ls === null || t.ls === undefined || t.ls === '') st.removeProperty('--tls'); else st.setProperty('--tls', t.ls + 'em'); };

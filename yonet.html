@@ -34,7 +34,7 @@
 <details class="acc" open><summary>Başlık animasyonu <span id="sAnim"></span></summary><div class="anims" id="fAnims"></div></details>
 <details class="acc"><summary>Başlık aralıkları <span id="sTs"></span></summary>
 <div class="ts">
-<label><div>Satır aralığı <output id="oLh"></output></div><input type="range" id="tLh" min="0.85" max="1.7" step="0.01"></label>
+<label><div>Satır aralığı <output id="oLh"></output></div><input type="range" id="tLh" min="0.9" max="1.9" step="0.01"></label>
 <label><div>Harf aralığı <output id="oLs"></output></div><input type="range" id="tLs" min="-0.08" max="0.4" step="0.01"></label>
 <label><div>Yazı boyutu <output id="oSz"></output></div><input type="range" id="tSz" min="0.6" max="1.4" step="0.01"></label>
 <label><div>"Katalog" yazısıyla arası <output id="oGap"></output></div><input type="range" id="tGap" min="0" max="40" step="1"></label>
@@ -122,14 +122,14 @@ $('sFont').textContent=f[0];
 const lsv=tmpTs.ls===null?parseFloat(f[4])||0:tmpTs.ls;
 $('tLh').value=tmpTs.lh;$('tLs').value=lsv;$('tSz').value=tmpTs.sz;$('tGap').value=tmpTs.gap;
 $('oLh').textContent=(+tmpTs.lh).toFixed(2);$('oLs').textContent=(+lsv).toFixed(2)+' em';$('oSz').textContent=Math.round(tmpTs.sz*100)+'%';$('oGap').textContent=tmpTs.gap+' px';
-$('sTs').textContent=tmpTs.lh<1.02?'Sıkı':tmpTs.lh<1.25?'Normal':'Ferah';
+$('sTs').textContent=tmpTs.lh<1.2?'Sıkı':tmpTs.lh<1.4?'Normal':'Ferah';
 $('fYb').innerHTML=K.YB.map(a=>`<button type="button" class="an" data-yb="${a[0]}" aria-pressed="${tmpYb===a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('');
 $('fAnims').innerHTML=K.ANIMS.map(a=>`<button type="button" class="an" data-an="${a[0]}" aria-pressed="${tmpAnim===a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('');
 $('fCats').innerHTML=FCATS.map(c=>`<button aria-pressed="${c===fcat}" data-fc="${esc(c)}">${esc(c)} <span class="note" style="display:inline">${FONTS.filter(x=>x[5]===c).length}</span></button>`).join('');
 $('sFonts').innerHTML=FONTS.filter(x=>x[5]===fcat).map(x=>`<button type="button" class="fo" data-font="${x[0]}" aria-pressed="${tmpFont===x[0]}"><span style="${fstyle(x)}">${esc(S.settings.shop)}</span><small>${x[0]}</small></button>`).join('');
 pushPreview();
 }
-const TP={sik:{lh:.95,ls:-.02,gap:0},normal:{lh:1.12,ls:null,gap:4},ferah:{lh:1.3,ls:.04,gap:10},genis:{lh:1.45,ls:.14,gap:18},sifirla:Object.assign({},K.TS0)};
+const TP={sik:{lh:1.08,ls:-.02,gap:2},normal:{lh:1.3,ls:null,gap:6},ferah:{lh:1.45,ls:.04,gap:12},genis:{lh:1.6,ls:.14,gap:20},sifirla:Object.assign({},K.TS0)};
 ['tLh','tLs','tSz','tGap'].forEach(id=>$(id).addEventListener('input',e=>{const k={tLh:'lh',tLs:'ls',tSz:'sz',tGap:'gap'}[id];tmpTs[k]=+e.target.value;renderFonts()}));
 document.querySelector('.ts .presets').onclick=e=>{const b=e.target.closest('[data-tp]');if(b){tmpTs=Object.assign({},tmpTs,TP[b.dataset.tp]);renderFonts()}};
 function pushPreview(){const w=$('pv').contentWindow;if(w)try{w.postMessage({t:'pv',s:{font:tmpFont,anim:tmpAnim,yb:tmpYb,ts:tmpTs}},location.origin)}catch(e){}}
