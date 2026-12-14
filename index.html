@@ -27,6 +27,8 @@
 {
 const $=id=>document.getElementById(id);
 const {esc,okSrc,okCol,cName,applyFont,price}=K;
+let PV={};
+window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const m=e.data||{};if(m.t!=='pv'||!m.s)return;PV=m.s;if(S.products.length||S.settings.shop){S.settings=Object.assign({},S.settings,PV);renderHead()}});
 let S={settings:{shop:'',sub:'',cur:'₺'},products:[]},cat='Tümü',cur=null,sel={size:'',col:''};
 const byId=id=>S.products.find(p=>p.id===id);
 const imgsOf=p=>(p.imgs||[]).filter(okSrc);
@@ -99,7 +101,7 @@ $('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset
 const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&byId(h))openDetail(h,false)};
 window.addEventListener('hashchange',fromHash);
 
-K.api.get().then(d=>{S=d;{const n=K.waNum(S.settings.wa);if(n){$('waF').href='https://wa.me/'+n+'?text='+encodeURIComponent('Merhaba, '+(S.settings.shop||'')+' kataloğu hakkında bilgi almak istiyorum.');$('waF').hidden=false}}renderHead();renderSides();renderMarquee();renderCats();renderGrid();fromHash()})
+K.api.get().then(d=>{S=d;S.settings=Object.assign(S.settings,PV);{const n=K.waNum(S.settings.wa);if(n){$('waF').href='https://wa.me/'+n+'?text='+encodeURIComponent('Merhaba, '+(S.settings.shop||'')+' kataloğu hakkında bilgi almak istiyorum.');$('waF').hidden=false}}renderHead();renderSides();renderMarquee();renderCats();renderGrid();fromHash()})
 .catch(()=>{$('grid').innerHTML='';$('empty').hidden=false;$('empty').textContent='Katalog şu an yüklenemedi. Biraz sonra sayfayı yenile.'});
 }
 </script>

@@ -10,7 +10,7 @@
 
 <div id="panel" hidden style="background:var(--bg);min-height:100vh">
 <header class="ahead"><div class="top"><b id="hShop">Yönetim</b><span><a href="./" target="_blank">Kataloğu aç ↗</a><button id="out">Çıkış</button></span></div>
-<nav class="tabs" role="tablist"><button role="tab" data-tab="urun" aria-selected="true">Ürünler</button><button role="tab" data-tab="magaza" aria-selected="false">Mağaza bilgileri</button><button role="tab" data-tab="font" aria-selected="false">Yazı tipi</button></nav></header>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="urun" aria-selected="true">Ürünler</button><button role="tab" data-tab="magaza" aria-selected="false">Mağaza bilgileri</button><button role="tab" data-tab="font" aria-selected="false">Görünüm</button></nav></header>
 <div class="adm">
 
 <section id="t-urun">
@@ -29,12 +29,14 @@
 </section>
 
 <section id="t-font" hidden>
-<div class="prev"><div id="fPrev"></div><small id="fPrevName"></small></div>
-<h3 style="margin:22px 0 8px">Başlık animasyonu</h3><div class="anims" id="fAnims"></div>
-<h3 style="margin:22px 0 8px">Yılbaşı süsü</h3><p class="note" style="margin-bottom:8px">Seçip “Önizle” ile katalogda deneyebilirsin. Kaydetmeden müşteriler görmez. Sezon bitince “Kapalı”yı seç.</p><div class="anims ybs" id="fYb"></div>
-<h3 style="margin:22px 0 0">Yazı tipi</h3>
-<div class="fcats" id="fCats"></div>
-<div class="fonts" id="sFonts"></div>
+<div class="gl">
+<div class="gl-l">
+<details class="acc" open><summary>Başlık animasyonu <span id="sAnim"></span></summary><div class="anims" id="fAnims"></div></details>
+<details class="acc"><summary>Yılbaşı süsü <span id="sYb"></span></summary><p class="note">Seçtiğin süs yandaki önizlemede hemen görünür. Kaydetmeden müşteriler görmez. Sezon bitince “Kapalı”yı seç.</p><div class="anims ybs" id="fYb"></div></details>
+<details class="acc"><summary>Yazı tipi <span id="sFont"></span></summary><div class="fcats" id="fCats"></div><div class="fonts" id="sFonts"></div></details>
+</div>
+<div class="gl-r"><div class="phone"><iframe id="pv" title="Katalog önizlemesi" src="./?onizleme=1"></iframe></div><p class="note" style="text-align:center;margin-top:8px">Canlı önizleme · Kaydet’e basana kadar müşteriler eski hâlini görür</p></div>
+</div>
 <div class="savebar"><p class="msg" id="fMsg"></p><button class="btn pri" id="fSave">Kaydet</button></div>
 </section>
 
@@ -106,13 +108,17 @@ if(await save($('stMsg'))){$('hShop').textContent=S.settings.shop;ok($('stMsg'),
 const fstyle=f=>`font-family:'${f[0]}';font-weight:${f[2]};text-transform:${f[3]?'uppercase':'none'};letter-spacing:${f[4]}`;
 function renderFonts(){
 const f=getFont(tmpFont);
-$('fPrev').style.cssText=fstyle(f);K.title($('fPrev'),S.settings.shop,tmpAnim);
-$('fYb').innerHTML=K.YB.map(a=>`<button type="button" class="an" data-yb="${a[0]}" aria-pressed="${tmpYb===a[0]}"><b>${a[1]}</b><small>${a[2]}</small>${a[0]!=='yok'?`<a href="./?yb=${a[0]}" target="_blank">Önizle ↗</a>`:''}</button>`).join('');
+$('sAnim').textContent=(K.ANIMS.find(a=>a[0]===tmpAnim)||['','Dalga'])[1];
+$('sYb').textContent=(K.YB.find(a=>a[0]===tmpYb)||['','Kapalı'])[1];
+$('sFont').textContent=f[0];
+$('fYb').innerHTML=K.YB.map(a=>`<button type="button" class="an" data-yb="${a[0]}" aria-pressed="${tmpYb===a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('');
 $('fAnims').innerHTML=K.ANIMS.map(a=>`<button type="button" class="an" data-an="${a[0]}" aria-pressed="${tmpAnim===a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('');
-$('fPrevName').textContent='Yazı tipi: '+f[0]+' · Animasyon: '+(K.ANIMS.find(a=>a[0]===tmpAnim)||['','Dalga'])[1];
 $('fCats').innerHTML=FCATS.map(c=>`<button aria-pressed="${c===fcat}" data-fc="${esc(c)}">${esc(c)} <span class="note" style="display:inline">${FONTS.filter(x=>x[5]===c).length}</span></button>`).join('');
 $('sFonts').innerHTML=FONTS.filter(x=>x[5]===fcat).map(x=>`<button type="button" class="fo" data-font="${x[0]}" aria-pressed="${tmpFont===x[0]}"><span style="${fstyle(x)}">${esc(S.settings.shop)}</span><small>${x[0]}</small></button>`).join('');
+pushPreview();
 }
+function pushPreview(){const w=$('pv').contentWindow;if(w)try{w.postMessage({t:'pv',s:{font:tmpFont,anim:tmpAnim,yb:tmpYb}},location.origin)}catch(e){}}
+$('pv').addEventListener('load',()=>{pushPreview();setTimeout(pushPreview,1500);setTimeout(pushPreview,4000)});
 $('fCats').onclick=e=>{const b=e.target.closest('[data-fc]');if(b){fcat=b.dataset.fc;renderFonts()}};
 $('fYb').onclick=e=>{const b=e.target.closest('[data-yb]');if(b&&!e.target.closest('a')){tmpYb=b.dataset.yb;renderFonts()}};
 $('fAnims').onclick=e=>{const b=e.target.closest('[data-an]');if(b){tmpAnim=b.dataset.an;renderFonts()}};
