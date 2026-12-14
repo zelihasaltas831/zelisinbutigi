@@ -12,14 +12,15 @@
 </head><body>
 <div class="page">
 <header class="nav"><nav class="l" id="cats" aria-label="Kategoriler"></nav><div class="c" id="logo"></div><div></div></header>
-<div class="hero"><h1 id="shop"></h1><span id="sub"></span></div>
+<div class="hero"><h1 id="shop"></h1><span id="sub"></span><div class="mq" id="mq" hidden aria-label="Öne çıkan ürünler"><div class="mq-t" id="mqT"></div></div></div>
 <main class="grid" id="grid"></main><p class="empty" id="empty" hidden></p>
 </div>
 <div class="ov" id="dOv" hidden role="dialog" aria-modal="true" aria-labelledby="dName">
 <div class="dtop"><button id="dBack">← Kataloğa dön</button><strong id="dLogo"></strong></div>
 <div class="dt"><div class="gal"><div class="strip" id="dStrip"></div><div class="dots" id="dDots"></div><button class="arw p" id="dPrev" aria-label="Önceki fotoğraf">‹</button><button class="arw n" id="dNext" aria-label="Sonraki fotoğraf">›</button></div>
-<div class="info"><h2 id="dName"></h2><div class="price" id="dPrice"></div><div id="dCols"></div><div id="dSizes"></div><p class="desc" id="dDesc"></p></div></div>
+<div class="info"><h2 id="dName"></h2><div class="price" id="dPrice"></div><div id="dCols"></div><div id="dSizes"></div><a class="wa" id="dWa" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg><span>WhatsApp’tan sipariş ver</span></a><p class="wa-hint" id="dHint"></p><p class="desc" id="dDesc"></p></div></div>
 </div>
+<a class="wa-f" id="waF" target="_blank" rel="noopener" hidden aria-label="WhatsApp’tan yaz"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.5 4c1.7.7 2.4.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.2-1.2-.2-.2-.4-.3z"/></svg><span>Sipariş &amp; soru</span></a>
 <script src="config.js"></script><script src="ortak.js"></script>
 <script>
 {
@@ -43,6 +44,15 @@ const cs=[...new Set(S.products.map(p=>p.cat).filter(Boolean))];
 if(cat!=='Tümü'&&!cs.includes(cat))cat='Tümü';
 $('cats').innerHTML=cs.length?['Tümü',...cs].map(c=>`<button aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join(''):'';
 }
+function renderMarquee(){
+const items=S.products.filter(p=>imgsOf(p).length);
+if(!items.length){$('mq').hidden=true;return}
+let half=[];while(half.length<10)half=half.concat(items);
+const cell=(p,dup)=>`<button data-open="${esc(p.id)}" ${dup?'aria-hidden="true" tabindex="-1"':''}><img src="${esc(imgsOf(p)[0])}" alt="${dup?'':esc(p.name)}"></button>`;
+$('mqT').innerHTML=half.map(p=>cell(p,0)).join('')+half.map(p=>cell(p,1)).join('');
+$('mqT').style.setProperty('--d',(half.length*3.2)+'s');
+$('mq').hidden=false;
+}
 function renderGrid(){
 const list=S.products.filter(p=>cat==='Tümü'||p.cat===cat);
 $('grid').innerHTML=list.map(p=>{const im=imgsOf(p)[0];return `<button class="it" data-open="${esc(p.id)}"><div class="ph">${im?`<img src="${esc(im)}" alt="${esc(p.name)}" loading="lazy">`:''}${p.soldout?'<span class="so">Tükendi</span>':''}</div><div class="meta"><div><div class="nm">“${esc(p.name)}”</div><div class="pr">${esc(pr(p))}</div></div><div class="sw">${(p.colors||[]).filter(okCol).slice(0,4).map(c=>`<i style="background:${c}"></i>`).join('')}</div></div></button>`}).join('');
@@ -63,7 +73,11 @@ function renderSel(){
 const p=cur,cols=(p.colors||[]).filter(okCol),sz=p.sizes||[];
 $('dCols').innerHTML=cols.length?`<div class="lbl">Renk${sel.col&&cName(sel.col)?': <b>'+cName(sel.col)+'</b>':''}</div><div class="cols">${cols.map(c=>`<button aria-pressed="${sel.col===c}" data-col="${c}" style="background:${c}" aria-label="Renk ${cName(c)||c}"></button>`).join('')}</div>`:'';
 $('dSizes').innerHTML=sz.length?`<div class="lbl">Beden${sel.size?': <b>'+esc(sel.size)+'</b>':''}</div><div class="szs">${sz.map(s=>`<button aria-pressed="${sel.size===s}" data-sz="${esc(s)}">${esc(s)}</button>`).join('')}</div>`:'';
+const num=K.waNum(S.settings.wa);$('dWa').hidden=!num||p.soldout;$('dHint').textContent='';
+if(num){const lines=['Merhaba, bu ürünü sipariş etmek istiyorum:','“'+p.name+'”'];if(p.price)lines.push('Fiyat: '+pr(p));if(sel.size)lines.push('Beden: '+sel.size);if(sel.col)lines.push('Renk: '+(cName(sel.col)||sel.col));lines.push(location.origin+location.pathname+'#'+p.id);
+$('dWa').href='https://wa.me/'+num+'?text='+encodeURIComponent(lines.join('\n'))}
 }
+$('dWa').addEventListener('click',e=>{if(cur&&(cur.sizes||[]).length>1&&!sel.size){e.preventDefault();$('dHint').textContent='Lütfen önce bedenini seç.';$('dSizes').scrollIntoView({behavior:'smooth',block:'center'})}});
 function closeDetail(){$('dOv').hidden=true;document.body.style.overflow='';cur=null;history.replaceState(null,'',location.pathname+location.search)}
 $('dBack').onclick=closeDetail;
 $('dCols').onclick=e=>{const b=e.target.closest('[data-col]');if(b){sel.col=sel.col===b.dataset.col?'':b.dataset.col;renderSel()}};
@@ -72,12 +86,12 @@ const go=d=>{const s=$('dStrip');s.scrollTo({left:s.scrollLeft+d*s.clientWidth,b
 $('dPrev').onclick=()=>go(-1);$('dNext').onclick=()=>go(1);
 $('dStrip').addEventListener('scroll',()=>{const s=$('dStrip'),i=Math.round(s.scrollLeft/s.clientWidth);$('dDots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===i))});
 document.addEventListener('keydown',e=>{if($('dOv').hidden)return;if(e.key==='Escape')closeDetail();if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
-$('grid').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openDetail(b.dataset.open,true)};
+$('grid').onclick=$('mqT').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openDetail(b.dataset.open,true)};
 $('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;renderCats();renderGrid()}};
 const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&byId(h))openDetail(h,false)};
 window.addEventListener('hashchange',fromHash);
 
-K.api.get().then(d=>{S=d;renderHead();renderCats();renderGrid();fromHash()})
+K.api.get().then(d=>{S=d;{const n=K.waNum(S.settings.wa);if(n){$('waF').href='https://wa.me/'+n+'?text='+encodeURIComponent('Merhaba, '+(S.settings.shop||'')+' kataloğu hakkında bilgi almak istiyorum.');$('waF').hidden=false}}renderHead();renderMarquee();renderCats();renderGrid();fromHash()})
 .catch(()=>{$('grid').innerHTML='';$('empty').hidden=false;$('empty').textContent='Katalog şu an yüklenemedi. Biraz sonra sayfayı yenile.'});
 }
 </script>

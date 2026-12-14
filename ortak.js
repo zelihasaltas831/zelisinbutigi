@@ -41,5 +41,6 @@ window.K = (() => {
       const d = await r.json(); if (d.hata) throw new Error(d.hata); return d;
     }
   };
-  return { esc, okSrc, okCol, COLS, cName, FONTS, getFont, loadFonts, applyFont, clean, price, api };
+  const waNum = v => { let d = String(v || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '90' + d.slice(1); if (d.length === 10 && d.startsWith('5')) d = '90' + d; return d.length >= 11 && d.length <= 15 ? d : ''; };
+  return { waNum, esc, okSrc, okCol, COLS, cName, FONTS, getFont, loadFonts, applyFont, clean, price, api };
 })();
