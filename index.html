@@ -35,8 +35,11 @@ const pr=p=>price(p,S.settings.cur);
 $('grid').innerHTML=Array.from({length:8},()=>'<div class="it sk"><div class="ph"></div></div>').join('');
 
 function renderHead(){
-applyFont(S.settings.font);
-K.title($('shop'),S.settings.shop,S.settings.anim);$('sub').textContent=S.settings.sub;
+const q=new URLSearchParams(location.search).get('tema');
+const th=K.applyTheme(q||S.settings.tema);
+applyFont(q?th[3]:S.settings.font);
+K.title($('shop'),S.settings.shop,S.settings.anim);
+K.decor(new URLSearchParams(location.search).get('yb')||S.settings.yb||'yok',document.querySelector('.page'),document.querySelector('.hero'));$('sub').textContent=S.settings.sub;
 $('logo').textContent=S.settings.shop;$('dLogo').textContent=S.settings.shop;
 if(S.settings.shop)document.title=S.settings.shop+' · Katalog';
 }
