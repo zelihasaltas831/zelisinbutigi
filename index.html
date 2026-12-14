@@ -11,8 +11,8 @@
 <link rel="stylesheet" href="style.css">
 </head><body>
 <div class="page">
-<header class="nav"><nav class="l" id="cats" aria-label="Kategoriler"></nav><div class="c" id="logo"></div><div></div></header>
-<div class="hero"><h1 id="shop"></h1><span id="sub"></span><div class="mq" id="mq" hidden aria-label="Öne çıkan ürünler"><div class="mq-t" id="mqT"></div></div></div>
+<header class="nav"><div></div><div class="c" id="logo"></div><div></div></header>
+<div class="hero"><h1 id="shop"></h1><span id="sub"></span><nav class="cats" id="cats" aria-label="Kategoriler"></nav><div class="mq" id="mq" hidden aria-label="Öne çıkan ürünler"><div class="mq-t" id="mqT"></div></div></div>
 <main class="grid" id="grid"></main><p class="empty" id="empty" hidden></p>
 </div>
 <div class="ov" id="dOv" hidden role="dialog" aria-modal="true" aria-labelledby="dName">
@@ -87,7 +87,7 @@ $('dPrev').onclick=()=>go(-1);$('dNext').onclick=()=>go(1);
 $('dStrip').addEventListener('scroll',()=>{const s=$('dStrip'),i=Math.round(s.scrollLeft/s.clientWidth);$('dDots').querySelectorAll('i').forEach((d,j)=>d.classList.toggle('on',j===i))});
 document.addEventListener('keydown',e=>{if($('dOv').hidden)return;if(e.key==='Escape')closeDetail();if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
 $('grid').onclick=$('mqT').onclick=e=>{const b=e.target.closest('[data-open]');if(b)openDetail(b.dataset.open,true)};
-$('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;renderCats();renderGrid()}};
+$('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;renderCats();renderGrid();$('grid').scrollIntoView({behavior:'smooth',block:'start'})}};
 const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&byId(h))openDetail(h,false)};
 window.addEventListener('hashchange',fromHash);
 
