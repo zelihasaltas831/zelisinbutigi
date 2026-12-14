@@ -36,7 +36,7 @@ $('grid').innerHTML=Array.from({length:8},()=>'<div class="it sk"><div class="ph
 
 function renderHead(){
 applyFont(S.settings.font);
-$('shop').textContent=S.settings.shop;$('sub').textContent=S.settings.sub;
+K.title($('shop'),S.settings.shop,S.settings.anim);$('sub').textContent=S.settings.sub;
 $('logo').textContent=S.settings.shop;$('dLogo').textContent=S.settings.shop;
 if(S.settings.shop)document.title=S.settings.shop+' · Katalog';
 }

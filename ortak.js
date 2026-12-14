@@ -42,5 +42,15 @@ window.K = (() => {
     }
   };
   const waNum = v => { let d = String(v || '').replace(/\D/g, ''); if (d.startsWith('00')) d = d.slice(2); if (d.startsWith('0')) d = '90' + d.slice(1); if (d.length === 10 && d.startsWith('5')) d = '90' + d; return d.length >= 11 && d.length <= 15 ? d : ''; };
-  return { waNum, esc, okSrc, okCol, COLS, cName, FONTS, getFont, loadFonts, applyFont, clean, price, api };
+  const ANIMS = [['perde', 'Perde', 'Soldan sağa açılır, durur, kapanır'], ['harf', 'Harf harf', 'Harfler sırayla aşağıdan yükselir'], ['daktilo', 'Daktilo', 'Harfler tek tek yazılır, sonra silinir'], ['parilti', 'Parıltı', 'Yazının üzerinden ışık geçer'], ['dalga', 'Dalga', 'Harfler sırayla hafifçe zıplar'], ['nefes', 'Nefes', 'Harf aralığı yavaşça açılıp kapanır'], ['yok', 'Animasyon yok', 'Yazı sabit durur']];
+  const title = (el, text, anim) => {
+    anim = ANIMS.some(a => a[0] === anim) ? anim : 'perde';
+    el.className = 'an-' + anim; el.setAttribute('aria-label', text);
+    if (['harf', 'daktilo', 'dalga'].includes(anim)) {
+      let i = 0;
+      el.innerHTML = [...text].map(ch => ch === ' ' ? '<span class="sp" aria-hidden="true"> </span>' : `<span class="ch" aria-hidden="true" style="--i:${i++}">${esc(ch)}</span>`).join('');
+      el.style.setProperty('--n', i);
+    } else { el.textContent = text; }
+  };
+  return { ANIMS, title, waNum, esc, okSrc, okCol, COLS, cName, FONTS, getFont, loadFonts, applyFont, clean, price, api };
 })();

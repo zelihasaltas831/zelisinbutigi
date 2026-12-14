@@ -30,9 +30,11 @@
 
 <section id="t-font" hidden>
 <div class="prev"><div id="fPrev"></div><small id="fPrevName"></small></div>
+<h3 style="margin:22px 0 8px">Başlık animasyonu</h3><div class="anims" id="fAnims"></div>
+<h3 style="margin:22px 0 0">Yazı tipi</h3>
 <div class="fcats" id="fCats"></div>
 <div class="fonts" id="sFonts"></div>
-<div class="savebar"><p class="msg" id="fMsg"></p><button class="btn pri" id="fSave">Bu yazı tipini kaydet</button></div>
+<div class="savebar"><p class="msg" id="fMsg"></p><button class="btn pri" id="fSave">Kaydet</button></div>
 </section>
 
 <section id="aEd" hidden><h3 id="edT">Ürün ekle</h3>
@@ -60,7 +62,7 @@ const $=id=>document.getElementById(id);
 const {esc,okSrc,okCol,COLS,cName,FONTS,getFont,loadFonts,price,api}=K;
 const LET=['S','M','L','XL','XXL','3XL','Standart'],NUM=['36','38','40','42','44'],PRESET=[...LET,...NUM];
 const FCATS=[...new Set(FONTS.map(f=>f[5]))];
-let S=null,PW='',ed=null,tmpFont='Outfit',fcat=FCATS[0],tab='urun',noPic=false,delArm=false,fontsLoaded=false;
+let tmpAnim='perde',S=null,PW='',ed=null,tmpFont='Outfit',fcat=FCATS[0],tab='urun',noPic=false,delArm=false,fontsLoaded=false;
 const imgsOf=p=>(p.imgs||[]).filter(okSrc);
 try{PW=sessionStorage.getItem('kpw')||''}catch(e){}
 
@@ -88,7 +90,7 @@ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected
 ['urun','magaza','font'].forEach(x=>$('t-'+x).hidden=x!==t);
 if(t==='urun')renderRows();
 if(t==='magaza'){const s=S.settings;$('sShop').value=s.shop;$('sSub').value=s.sub;$('sCur').value=s.cur;$('sWa').value=s.wa||'';$('sSideL').value=s.sideL!=null?s.sideL:'';$('sSideR').value=s.sideR!=null?s.sideR:'';$('stMsg').textContent=''}
-if(t==='font'){tmpFont=getFont(S.settings.font)[0];fcat=getFont(tmpFont)[5];$('fMsg').textContent='';if(!fontsLoaded){for(let i=0;i<FONTS.length;i+=18)loadFonts(FONTS.slice(i,i+18));fontsLoaded=true}renderFonts()}
+if(t==='font'){tmpFont=getFont(S.settings.font)[0];tmpAnim=S.settings.anim||'perde';fcat=getFont(tmpFont)[5];$('fMsg').textContent='';if(!fontsLoaded){for(let i=0;i<FONTS.length;i+=18)loadFonts(FONTS.slice(i,i+18));fontsLoaded=true}renderFonts()}
 scrollTo(0,0);
 }
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
@@ -103,14 +105,16 @@ if(await save($('stMsg'))){$('hShop').textContent=S.settings.shop;ok($('stMsg'),
 const fstyle=f=>`font-family:'${f[0]}';font-weight:${f[2]};text-transform:${f[3]?'uppercase':'none'};letter-spacing:${f[4]}`;
 function renderFonts(){
 const f=getFont(tmpFont);
-$('fPrev').style.cssText=fstyle(f);$('fPrev').textContent=S.settings.shop;
-$('fPrevName').textContent='Seçili: '+f[0]+(f[0]===getFont(S.settings.font)[0]?' (şu an kullanılan)':'');
+$('fPrev').style.cssText=fstyle(f);K.title($('fPrev'),S.settings.shop,tmpAnim);
+$('fAnims').innerHTML=K.ANIMS.map(a=>`<button type="button" class="an" data-an="${a[0]}" aria-pressed="${tmpAnim===a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('');
+$('fPrevName').textContent='Yazı tipi: '+f[0]+' · Animasyon: '+(K.ANIMS.find(a=>a[0]===tmpAnim)||['','Perde'])[1];
 $('fCats').innerHTML=FCATS.map(c=>`<button aria-pressed="${c===fcat}" data-fc="${esc(c)}">${esc(c)} <span class="note" style="display:inline">${FONTS.filter(x=>x[5]===c).length}</span></button>`).join('');
 $('sFonts').innerHTML=FONTS.filter(x=>x[5]===fcat).map(x=>`<button type="button" class="fo" data-font="${x[0]}" aria-pressed="${tmpFont===x[0]}"><span style="${fstyle(x)}">${esc(S.settings.shop)}</span><small>${x[0]}</small></button>`).join('');
 }
 $('fCats').onclick=e=>{const b=e.target.closest('[data-fc]');if(b){fcat=b.dataset.fc;renderFonts()}};
+$('fAnims').onclick=e=>{const b=e.target.closest('[data-an]');if(b){tmpAnim=b.dataset.an;renderFonts()}};
 $('sFonts').onclick=e=>{const b=e.target.closest('[data-font]');if(b){tmpFont=b.dataset.font;renderFonts()}};
-$('fSave').onclick=async()=>{const old=S.settings;S.settings=Object.assign({},old,{font:tmpFont});
+$('fSave').onclick=async()=>{const old=S.settings;S.settings=Object.assign({},old,{font:tmpFont,anim:tmpAnim});
 if(await save($('fMsg'))){ok($('fMsg'),'Kaydedildi.');renderFonts()}else S.settings=old};
 
 /* ürünler */

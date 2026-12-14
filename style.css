@@ -160,8 +160,28 @@ input,textarea{font-size:16px;width:100%;padding:11px 12px;border:1px solid var(
 .side.l{left:0;transform:rotate(180deg)}
 .side.r{right:0}
 .side::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px solid rgba(255,255,255,.08)}
-.side-t{position:relative;writing-mode:vertical-rl;white-space:nowrap;font-family:var(--lf,Outfit),Outfit,sans-serif;font-weight:var(--lw,700);text-transform:var(--lu,uppercase);letter-spacing:.32em;font-size:clamp(18px,1.4vw,26px);color:rgba(255,255,255,.78);background:var(--frame);padding:0 6px;animation:sideRun var(--sd,90s) linear infinite}
+.side-t{position:relative;writing-mode:vertical-rl;white-space:nowrap;font-family:var(--lf,Outfit),Outfit,sans-serif;font-weight:var(--lw,700);text-transform:var(--lu,uppercase);letter-spacing:.32em;font-size:clamp(18px,1.4vw,26px);color:rgba(255,255,255,.78);background:var(--frame);padding:0 6px;animation:sideRun var(--sd,38s) linear infinite}
 .side-t i{font-style:normal;opacity:.45;margin:.6em 0}
 @keyframes sideRun{to{transform:translateY(-50%)}}
 @media(min-width:1440px){.side{display:flex}}
 .page{position:relative;z-index:1}
+
+/* başlık animasyonları */
+.an-perde{animation:anPerde 7s cubic-bezier(.65,0,.35,1) infinite}
+@keyframes anPerde{0%{clip-path:inset(-20% 100% -20% 0)}22%,72%{clip-path:inset(-20% 0 -20% 0)}94%,100%{clip-path:inset(-20% 0 -20% 100%)}}
+.an-harf .ch,.an-daktilo .ch,.an-dalga .ch{display:inline-block}
+.an-harf .ch{animation:anHarf 7s cubic-bezier(.2,.7,.2,1) infinite;animation-delay:calc(var(--i)*.07s)}
+@keyframes anHarf{0%{opacity:0;transform:translateY(.45em)}12%,78%{opacity:1;transform:none}90%,100%{opacity:0;transform:translateY(-.2em)}}
+.an-daktilo .ch{animation:anDaktilo 7s steps(1,end) infinite;animation-delay:calc(var(--i)*.11s)}
+@keyframes anDaktilo{0%{opacity:0}4%,80%{opacity:1}84%,100%{opacity:0}}
+.an-parilti{background:linear-gradient(110deg,var(--brand) 42%,#8fa6d6 50%,var(--brand) 58%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:anParilti 4.5s ease-in-out infinite}
+@keyframes anParilti{0%{background-position:120% 0}60%,100%{background-position:-20% 0}}
+.an-dalga .ch{animation:anDalga 2.6s ease-in-out infinite;animation-delay:calc(var(--i)*.08s)}
+@keyframes anDalga{0%,45%,100%{transform:none}22%{transform:translateY(-.14em)}}
+.an-nefes{animation:anNefes 6s ease-in-out infinite}
+@keyframes anNefes{0%,100%{letter-spacing:var(--lt,-.055em)}50%{letter-spacing:calc(var(--lt,0em) + .09em)}}
+.anims{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.an{display:grid;gap:3px;text-align:left;padding:10px 12px!important;border:1px solid var(--line)!important;min-height:60px}
+.an small{font-size:12px;color:var(--mute)}
+.an[aria-pressed=true]{border-color:var(--ink)!important;box-shadow:inset 0 0 0 1px var(--ink)}
+.prev{overflow:hidden}
