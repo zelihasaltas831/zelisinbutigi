@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head><body>
+<div class="side l" aria-hidden="true"><div class="side-t" id="sideL"></div></div><div class="side r" aria-hidden="true"><div class="side-t" id="sideR"></div></div>
 <div class="page">
 <header class="nav"><div></div><div class="c" id="logo"></div><div></div></header>
 <div class="hero"><h1 id="shop"></h1><span id="sub"></span><nav class="cats" id="cats" aria-label="Kategoriler"></nav><div class="mq" id="mq" hidden aria-label="Öne çıkan ürünler"><div class="mq-t" id="mqT"></div></div></div>
@@ -43,6 +44,10 @@ function renderCats(){
 const cs=[...new Set(S.products.map(p=>p.cat).filter(Boolean))];
 if(cat!=='Tümü'&&!cs.includes(cat))cat='Tümü';
 $('cats').innerHTML=cs.length?['Tümü',...cs].map(c=>`<button aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join(''):'';
+}
+function renderSides(){
+const fill=(id,t)=>{t=String(t||'').trim();if(!t){$(id).parentNode.hidden=true;return}const one=`<span>${esc(t)}</span><i>✦</i>`;$(id).innerHTML=one.repeat(14)+one.repeat(14);$(id).parentNode.hidden=false};
+fill('sideL',S.settings.sideL!=null?S.settings.sideL:S.settings.shop);fill('sideR',S.settings.sideR!=null?S.settings.sideR:(S.settings.sub||'Katalog'));
 }
 function renderMarquee(){
 const items=S.products.filter(p=>imgsOf(p).length);
@@ -91,7 +96,7 @@ $('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(b){cat=b.dataset
 const fromHash=()=>{const h=decodeURIComponent(location.hash.slice(1));if(h&&byId(h))openDetail(h,false)};
 window.addEventListener('hashchange',fromHash);
 
-K.api.get().then(d=>{S=d;{const n=K.waNum(S.settings.wa);if(n){$('waF').href='https://wa.me/'+n+'?text='+encodeURIComponent('Merhaba, '+(S.settings.shop||'')+' kataloğu hakkında bilgi almak istiyorum.');$('waF').hidden=false}}renderHead();renderMarquee();renderCats();renderGrid();fromHash()})
+K.api.get().then(d=>{S=d;{const n=K.waNum(S.settings.wa);if(n){$('waF').href='https://wa.me/'+n+'?text='+encodeURIComponent('Merhaba, '+(S.settings.shop||'')+' kataloğu hakkında bilgi almak istiyorum.');$('waF').hidden=false}}renderHead();renderSides();renderMarquee();renderCats();renderGrid();fromHash()})
 .catch(()=>{$('grid').innerHTML='';$('empty').hidden=false;$('empty').textContent='Katalog şu an yüklenemedi. Biraz sonra sayfayı yenile.'});
 }
 </script>

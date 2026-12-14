@@ -21,6 +21,8 @@
 <section id="t-magaza" hidden>
 <form class="form card" id="stF"><label>Mağaza adı (büyük yazı)<input id="sShop" maxlength="30" required></label>
 <label>Altındaki kelime<input id="sSub" maxlength="30" placeholder="Katalog"></label>
+<label>Kenar yazısı (sol)<input id="sSideL" maxlength="40" placeholder="Boş bırakırsan mağaza adı yazar"></label>
+<label>Kenar yazısı (sağ)<input id="sSideR" maxlength="40" placeholder="Örn. Yeni sezon · Katalog"><span class="note" style="font-weight:400">Geniş bilgisayar ekranlarında lacivert kenarlarda dikey kayan yazılar. Gizlemek için tek bir boşluk bırak.</span></label>
 <label>WhatsApp numarası<input id="sWa" inputmode="tel" maxlength="20" placeholder="Örn. 0532 123 45 67"><span class="note" style="font-weight:400">Siparişler bu numaraya gelir. Boş bırakırsan WhatsApp düğmeleri gizlenir.</span></label>
 <label>Para birimi<input id="sCur" maxlength="4"></label>
 <p class="msg" id="stMsg"></p><div><button class="btn pri" type="submit">Kaydet</button></div></form>
@@ -85,7 +87,7 @@ tab=t;$('aEd').hidden=true;
 document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
 ['urun','magaza','font'].forEach(x=>$('t-'+x).hidden=x!==t);
 if(t==='urun')renderRows();
-if(t==='magaza'){const s=S.settings;$('sShop').value=s.shop;$('sSub').value=s.sub;$('sCur').value=s.cur;$('sWa').value=s.wa||'';$('stMsg').textContent=''}
+if(t==='magaza'){const s=S.settings;$('sShop').value=s.shop;$('sSub').value=s.sub;$('sCur').value=s.cur;$('sWa').value=s.wa||'';$('sSideL').value=s.sideL!=null?s.sideL:'';$('sSideR').value=s.sideR!=null?s.sideR:'';$('stMsg').textContent=''}
 if(t==='font'){tmpFont=getFont(S.settings.font)[0];fcat=getFont(tmpFont)[5];$('fMsg').textContent='';if(!fontsLoaded){for(let i=0;i<FONTS.length;i+=18)loadFonts(FONTS.slice(i,i+18));fontsLoaded=true}renderFonts()}
 scrollTo(0,0);
 }
@@ -93,7 +95,7 @@ document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]
 
 /* mağaza */
 $('stF').onsubmit=async e=>{e.preventDefault();const old=S.settings;
-S.settings=Object.assign({},old,{shop:$('sShop').value.trim()||'Mağaza',sub:$('sSub').value.trim(),cur:$('sCur').value.trim()||'₺',wa:$('sWa').value.trim()});
+S.settings=Object.assign({},old,{shop:$('sShop').value.trim()||'Mağaza',sub:$('sSub').value.trim(),cur:$('sCur').value.trim()||'₺',wa:$('sWa').value.trim(),sideL:$('sSideL').value===' '?'':($('sSideL').value.trim()||null),sideR:$('sSideR').value===' '?'':($('sSideR').value.trim()||null)});
 if(S.settings.wa&&!K.waNum(S.settings.wa)){S.settings=old;$('stMsg').className='msg';$('stMsg').textContent='WhatsApp numarası geçersiz. 05xx xxx xx xx şeklinde yaz.';return}
 if(await save($('stMsg'))){$('hShop').textContent=S.settings.shop;ok($('stMsg'),'Kaydedildi.')}else S.settings=old};
 

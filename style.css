@@ -155,3 +155,13 @@ input,textarea{font-size:16px;width:100%;padding:11px 12px;border:1px solid var(
 .hero .cats button:hover{border-color:var(--ink);color:var(--ink)}
 .hero .cats button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:500}
 @media(max-width:600px){.nav{display:none}.hero{margin-top:28px}}
+/* kenar süsü: lacivert boşluklarda dikey kayan yazı */
+.side{position:fixed;top:0;bottom:0;z-index:0;width:calc((100vw - 1240px) / 2);display:none;justify-content:center;overflow:hidden;pointer-events:none}
+.side.l{left:0;transform:rotate(180deg)}
+.side.r{right:0}
+.side::before{content:"";position:absolute;top:0;bottom:0;left:50%;border-left:1px solid rgba(255,255,255,.08)}
+.side-t{position:relative;writing-mode:vertical-rl;white-space:nowrap;font-family:var(--lf,Outfit),Outfit,sans-serif;font-weight:var(--lw,700);text-transform:var(--lu,uppercase);letter-spacing:.32em;font-size:clamp(18px,1.4vw,26px);color:rgba(255,255,255,.78);background:var(--frame);padding:0 6px;animation:sideRun var(--sd,90s) linear infinite}
+.side-t i{font-style:normal;opacity:.45;margin:.6em 0}
+@keyframes sideRun{to{transform:translateY(-50%)}}
+@media(min-width:1440px){.side{display:flex}}
+.page{position:relative;z-index:1}
