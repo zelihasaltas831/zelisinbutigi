@@ -55,6 +55,10 @@ const TAG={yeni:'Yeni',son:'Son ürünler',cok:'Çok satan'};
 const badges=p=>{const b=[];const d=disc(p);if(d)b.push(`<span class="bd bd-ind">%${d}</span>`);if(TAG[p.etiket])b.push(`<span class="bd bd-${p.etiket}">${TAG[p.etiket]}</span>`);return b.length?`<span class="bds">${b.join('')}</span>`:''};
 const byId=id=>S.products.find(p=>p.id===id);
 const imgsOf=p=>(p.imgs||[]).filter(okSrc);
+/* Drive fotoğraflarını ekrana uygun küçük boyutta iste; olmazsa orijinale dön */
+const sz=(u,w)=>/^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(u)?u+'=w'+w:u;
+const IMGX=`onload="this.classList.add('ok')" onerror="if(this.dataset.o){this.src=this.dataset.o;this.dataset.o=''}else this.classList.add('ok')"`;
+const pic=(u,w,extra)=>`<img src="${esc(sz(u,w))}" data-o="${sz(u,w)!==u?esc(u):''}" ${IMGX} ${extra||''} referrerpolicy="no-referrer" decoding="async">`;
 const pr=p=>price(p,S.settings.cur);
 
 $('grid').innerHTML=Array.from({length:8},()=>'<div class="it sk"><div class="ph"></div></div>').join('');
@@ -76,7 +80,7 @@ const cs=[...new Set(S.products.map(p=>p.cat).filter(Boolean))];
 if(cat!=='Tümü'&&!cs.includes(cat))cat='Tümü';
 const story=F().hikaye&&cs.length;$('cats').classList.toggle('story',!!story);
 const thumb=c=>{const p=S.products.find(p=>(c==='Tümü'||p.cat===c)&&imgsOf(p).length);return p?imgsOf(p)[0]:''};
-$('cats').innerHTML=cs.length?['Tümü',...cs].map(c=>story?`<button class="st" aria-pressed="${c===cat}" data-cat="${esc(c)}"><i>${thumb(c)?`<img src="${esc(thumb(c))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</i><span>${esc(c)}</span></button>`:`<button aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join(''):'';
+$('cats').innerHTML=cs.length?['Tümü',...cs].map(c=>story?`<button class="st" aria-pressed="${c===cat}" data-cat="${esc(c)}"><i>${thumb(c)?`${pic(thumb(c),240,'alt="" loading="lazy"')}`:''}</i><span>${esc(c)}</span></button>`:`<button aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join(''):'';
 }
 function renderSides(){
 const fill=(id,t)=>{t=String(t||'').trim();if(!t){$(id).parentNode.hidden=true;return}const one=`<span>${esc(t)}</span><i>✦</i>`;$(id).innerHTML=one.repeat(14)+one.repeat(14);$(id).parentNode.hidden=false};
@@ -86,7 +90,7 @@ function renderMarquee(){
 const items=S.products.filter(p=>imgsOf(p).length);
 if(!items.length){$('mq').hidden=true;return}
 let half=[];while(half.length<10)half=half.concat(items);
-const cell=(p,dup)=>`<button data-open="${esc(p.id)}" ${dup?'aria-hidden="true" tabindex="-1"':''}><img src="${esc(imgsOf(p)[0])}" alt="${dup?'':esc(p.name)}" referrerpolicy="no-referrer" decoding="async"></button>`;
+const cell=(p,dup)=>`<button data-open="${esc(p.id)}" ${dup?'aria-hidden="true" tabindex="-1"':''}>${pic(imgsOf(p)[0],480,`alt="${dup?'':esc(p.name)}"`)}</button>`;
 $('mqT').innerHTML=half.map(p=>cell(p,0)).join('')+half.map(p=>cell(p,1)).join('');
 $('mqT').style.setProperty('--d',(half.length*3.2)+'s');
 $('mq').hidden=false;
@@ -97,7 +101,7 @@ if(sortBy==='ind')L.sort((a,b)=>disc(b)-disc(a));
 if(sortBy==='yeni')L.sort((a,b)=>(b.etiket==='yeni')-(a.etiket==='yeni'));
 return L}
 function card(p){const ims=imgsOf(p),im=ims[0],im2=F().hover?ims[1]:'';
-return `<div class="it${F().reveal?' rv':''}"><button class="it-o" data-open="${esc(p.id)}"><div class="ph">${im?`<img src="${esc(im)}" alt="${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer" decoding="async">`:''}${im2?`<img class="ph2" src="${esc(im2)}" alt="" loading="lazy" referrerpolicy="no-referrer" decoding="async">`:''}${p.soldout?'<span class="so">Tükendi</span>':badges(p)}</div><div class="meta"><div><div class="nm">“${esc(p.name)}”</div><div class="pr">${priceHTML(p)}</div></div><div class="sw">${(p.colors||[]).filter(okCol).slice(0,4).map(c=>`<i style="background:${c}"></i>`).join('')}</div></div></button>${F().favori?`<button class="fav" data-fav="${esc(p.id)}" aria-pressed="${isFav(p.id)}" aria-label="Favorilere ekle">${isFav(p.id)?'♥':'♡'}</button>`:''}</div>`}
+return `<div class="it${F().reveal?' rv':''}"><button class="it-o" data-open="${esc(p.id)}"><div class="ph">${im?`${pic(im,720,`alt="${esc(p.name)}" loading="lazy"`)}`:''}${im2?`${pic(im2,720,'class="ph2" alt="" loading="lazy"')}`:''}${p.soldout?'<span class="so">Tükendi</span>':badges(p)}</div><div class="meta"><div><div class="nm">“${esc(p.name)}”</div><div class="pr">${priceHTML(p)}</div></div><div class="sw">${(p.colors||[]).filter(okCol).slice(0,4).map(c=>`<i style="background:${c}"></i>`).join('')}</div></div></button>${F().favori?`<button class="fav" data-fav="${esc(p.id)}" aria-pressed="${isFav(p.id)}" aria-label="Favorilere ekle">${isFav(p.id)?'♥':'♡'}</button>`:''}</div>`}
 let io=null;
 function reveal(){if(!F().reveal||!('IntersectionObserver' in window)){document.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));return}
 io=io||new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -40px 0px'});
@@ -116,16 +120,16 @@ if(favMode&&list.length&&num){const lines=['Merhaba, favorilerimdeki ürünlerle
 $('favSend').innerHTML=`<a class="wa" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(lines.join('\n'))}">Favorilerimi WhatsApp’tan gönder</a>`;$('favSend').hidden=false}else $('favSend').hidden=true;
 reveal();
 }
-function mini(p){const im=imgsOf(p)[0];return `<button class="mini" data-open="${esc(p.id)}"><span class="ph">${im?`<img src="${esc(im)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}${disc(p)?`<span class="bds"><span class="bd bd-ind">%${disc(p)}</span></span>`:''}</span><span class="nm">${esc(p.name)}</span><span class="pr">${priceHTML(p)}</span></button>`}
+function mini(p){const im=imgsOf(p)[0];return `<button class="mini" data-open="${esc(p.id)}"><span class="ph">${im?`${pic(im,420,'alt="" loading="lazy"')}`:''}${disc(p)?`<span class="bds"><span class="bd bd-ind">%${disc(p)}</span></span>`:''}</span><span class="nm">${esc(p.name)}</span><span class="pr">${priceHTML(p)}</span></button>`}
 function renderRecent(){if(!F().son){$('recent').hidden=true;return}const r=LS.get('zb-son').map(byId).filter(Boolean);$('recentR').innerHTML=r.map(mini).join('');$('recent').hidden=r.length<2}
 function renderBanner(){const a=S.settings.afis||{};const ok=a.on&&okSrc(a.img);$('banner').hidden=!ok;if(!ok)return;
-$('banner').innerHTML=`<button class="bn" data-go="${esc(a.cat||'')}"><img src="${esc(a.img)}" alt="" referrerpolicy="no-referrer"><span class="bn-t">${a.sub?`<small>${esc(a.sub)}</small>`:''}${a.title?`<strong>${esc(a.title)}</strong>`:''}<em>${esc(a.btn||'Keşfet')} →</em></span></button>`}
+$('banner').innerHTML=`<button class="bn" data-go="${esc(a.cat||'')}">${pic(a.img,1600,'alt=""')}<span class="bn-t">${a.sub?`<small>${esc(a.sub)}</small>`:''}${a.title?`<strong>${esc(a.title)}</strong>`:''}<em>${esc(a.btn||'Keşfet')} →</em></span></button>`}
 function renderAnn(){const t=String(S.settings.duyuru||'').split('\n').map(x=>x.trim()).filter(Boolean);$('ann').hidden=!t.length;if(!t.length)return;
 let one=t.map(x=>`<span>${esc(x)}</span><i>✦</i>`).join('');let rep=one;while(rep.length<1200)rep+=one;$('annT').innerHTML=rep+rep;$('annT').style.setProperty('--d',Math.max(18,t.join('').length*0.5)+'s')}
 function openDetail(id,push){
 const p=byId(id);if(!p)return;cur=p;sel={size:(p.sizes||[]).length===1?p.sizes[0]:'',col:''};
 const ims=imgsOf(p);
-$('dStrip').innerHTML=ims.map((s,i)=>`<img src="${esc(s)}" alt="${esc(p.name)} ${i+1}" referrerpolicy="no-referrer" decoding="async">`).join('');
+$('dStrip').innerHTML=ims.map((s,i)=>`${pic(s,1400,`alt="${esc(p.name)} ${i+1}"`)}`).join('');
 $('dDots').innerHTML=ims.length>1?ims.map((_,i)=>`<i class="${i?'':'on'}"></i>`).join(''):'';
 $('dPrev').hidden=$('dNext').hidden=ims.length<2;
 $('dName').textContent='“'+p.name+'”';$('dPrice').innerHTML=(p.soldout?esc(pr(p))+' · Tükendi':priceHTML(p))+(disc(p)?` <span class="bd bd-ind">%${disc(p)} indirim</span>`:'');

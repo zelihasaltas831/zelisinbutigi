@@ -645,3 +645,9 @@ html:where([data-mb]:not([data-mb=yok])) .mqb::before,html:where([data-mb]:not([
 [data-mb=simli] .mqb::before{background:radial-gradient(circle,#f5d77a 1px,transparent 1.5px) 0 0/23px 29px,radial-gradient(circle,#fff 0.8px,transparent 1.3px) 11px 7px/31px 19px;animation:ksPar 1.6s ease-in-out infinite}
 [data-mb=simli] .mqb::after{background:radial-gradient(circle,#e8c766 1.2px,transparent 1.8px) 5px 13px/37px 41px,linear-gradient(115deg,transparent 40%,rgba(255,236,190,.18) 50%,transparent 60%) -150% 0/250% 100% no-repeat;animation:ksPar 2.3s ease-in-out infinite .8s,ksPar2 7s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.mqb::before,.mqb::after{animation:none!important}}
+
+/* fotoğraflar tamamen yüklenince yumuşakça belirir (yarım çizilmiş görünmez) */
+img[data-o]:not(.ok){opacity:0}
+img[data-o]{transition:opacity .35s}
+img[data-o].ph2:not(.ok){opacity:0!important}
+.mq-t{will-change:transform;-webkit-backface-visibility:hidden;backface-visibility:hidden}
