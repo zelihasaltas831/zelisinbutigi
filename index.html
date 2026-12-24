@@ -60,7 +60,7 @@ const pr=p=>price(p,S.settings.cur);
 $('grid').innerHTML=Array.from({length:8},()=>'<div class="it sk"><div class="ph"></div></div>').join('');
 
 function renderHead(){
-document.documentElement.dataset.ms=new URLSearchParams(location.search).get('ms')||S.settings.ms||'yok';
+document.documentElement.dataset.ms=new URLSearchParams(location.search).get('ms')||S.settings.ms||'top';
 document.documentElement.dataset.ks=new URLSearchParams(location.search).get('ks')||S.settings.ks||'kurdele';
 const q=new URLSearchParams(location.search).get('tema');
 const th=K.applyTheme(q||S.settings.tema);

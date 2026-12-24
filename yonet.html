@@ -136,7 +136,7 @@ const KS=[["yok", "Kapalı", "Ürünlerde süs yok"], ["altin", "Altın çerçev
 
 const OZ=[['hikaye','Hikâye kategorileri','Kategoriler Instagram hikâyesi gibi yuvarlak fotoğraflarla görünür'],['favori','Favoriler','Ürünlerde kalp işareti; müşteri favorilerini WhatsApp’tan tek seferde gönderebilir'],['siralama','Sıralama','Fiyata, indirime ve yeniliğe göre sıralama menüsü'],['hover','İkinci fotoğraf','Bilgisayarda ürünün üzerine gelince ikinci fotoğraf görünür'],['reveal','Kayarak beliren ürünler','Sayfa kaydıkça ürünler yumuşakça belirir'],['benzer','Benzer ürünler','Ürün sayfasının altında “Bunlar da hoşuna gidebilir” şeridi'],['son','Son baktıkların','Müşterinin baktığı ürünler sayfanın altında listelenir']];
 let vb=null;
-function openVitrin(){const s=S.settings;vb={ms:s.ms||'yok',muzik:s.muzik!==false,ks:s.ks||'kurdele',afis:Object.assign({on:false,img:'',title:'',sub:'',btn:'',cat:''},s.afis||{}),oz:Object.assign({hikaye:true,favori:true,siralama:true,benzer:true,son:true,reveal:true,hover:true},s.oz||{})};
+function openVitrin(){const s=S.settings;vb={ms:s.ms||'top',muzik:s.muzik!==false,ks:s.ks||'kurdele',afis:Object.assign({on:false,img:'',title:'',sub:'',btn:'',cat:''},s.afis||{}),oz:Object.assign({hikaye:true,favori:true,siralama:true,benzer:true,son:true,reveal:true,hover:true},s.oz||{})};
 $('vAnn').value=s.duyuru||'';$('vBnOn').checked=!!vb.afis.on;$('vBnSub').value=vb.afis.sub;$('vBnTitle').value=vb.afis.title;$('vBnBtn').value=vb.afis.btn;$('vBnCat').value=vb.afis.cat;
 const cs=[...new Set(S.products.map(p=>p.cat).filter(Boolean))];$('catList').innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join('');
 renderVitrin();$('vMsg').textContent=''}
