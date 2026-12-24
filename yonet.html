@@ -10,7 +10,7 @@
 
 <div id="panel" hidden style="background:var(--bg);min-height:100vh">
 <header class="ahead"><div class="top"><b id="hShop">Yönetim</b><span><a href="./" target="_blank">Kataloğu aç ↗</a><button id="out">Çıkış</button></span></div>
-<nav class="tabs" role="tablist"><button role="tab" data-tab="urun" aria-selected="true">Ürünler</button><button role="tab" data-tab="magaza" aria-selected="false">Mağaza bilgileri</button><button role="tab" data-tab="font" aria-selected="false">Görünüm</button></nav></header>
+<nav class="tabs" role="tablist"><button role="tab" data-tab="urun" aria-selected="true">Ürünler</button><button role="tab" data-tab="vitrin" aria-selected="false">Vitrin</button><button role="tab" data-tab="magaza" aria-selected="false">Mağaza bilgileri</button><button role="tab" data-tab="font" aria-selected="false">Görünüm</button></nav></header>
 <div class="adm">
 
 <section id="t-urun">
@@ -18,6 +18,25 @@
 <div id="pRows"></div><p class="msg" id="lMsg"></p>
 </section>
 
+<section id="t-vitrin" hidden>
+<div class="gl"><div class="gl-l">
+<details class="acc" open><summary>Duyuru şeridi <span id="vAnnS"></span></summary><div class="ts"><label>Her satıra bir mesaj yaz. Boş bırakırsan şerit gizlenir.<textarea id="vAnn" rows="3" placeholder="Yeni sezon ürünleri geldi&#10;Siparişler WhatsApp’tan&#10;Kapıda ödeme var"></textarea></label></div></details>
+<details class="acc"><summary>Kampanya afişi <span id="vBnS"></span></summary><div class="ts">
+<label class="chk"><input type="checkbox" id="vBnOn">Afişi göster</label>
+<div><div class="sub">Afiş fotoğrafı <span class="note" style="display:inline">(yatay, geniş bir fotoğraf en iyisi)</span></div><div class="thumbs" id="vBnImg"></div></div>
+<label>Küçük üst yazı<input id="vBnSub" maxlength="40" placeholder="Örn. Yeni sezon"></label>
+<label>Büyük başlık<input id="vBnTitle" maxlength="60" placeholder="Örn. Kış koleksiyonu geldi"></label>
+<label>Düğme yazısı<input id="vBnBtn" maxlength="24" placeholder="Keşfet"></label>
+<label>Düğmeye basınca açılacak kategori<input id="vBnCat" list="catList" maxlength="30" placeholder="Boş bırakırsan tüm ürünler"></label>
+</div></details>
+<details class="acc" open><summary>Ürün süsleri <span id="vKsS"></span></summary><div class="ts"><p class="note">Ürün kartlarının etrafına yılbaşı süsü ekler. Seçince önizlemede hemen görünür.</p><div class="anims ybs" id="vKs"></div></div></details>
+<details class="acc" open><summary>Özellikler</summary><div class="ts" id="vOz"></div></details>
+<p class="msg" id="vMsg"></p>
+</div>
+<div class="gl-r"><div class="phone"><iframe id="pv2" title="Vitrin önizlemesi" src="./?onizleme=1"></iframe></div><p class="note" style="text-align:center;margin-top:8px">Önizleme kayıttan sonra yenilenir</p></div>
+</div>
+<div class="savebar"><span></span><button class="btn pri" id="vSave">Kaydet</button></div>
+</section>
 <section id="t-magaza" hidden>
 <form class="form card" id="stF"><label>Mağaza adı (büyük yazı)<input id="sShop" maxlength="30" required></label>
 <label>Altındaki kelime<input id="sSub" maxlength="30" placeholder="Katalog"></label>
@@ -54,6 +73,8 @@
 <div class="card form" style="margin-top:0">
 <label>Ürün adı<input id="fName" required maxlength="60" placeholder="Örn. Saten Elbise"></label>
 <label>Fiyat<input id="fPrice" inputmode="decimal" placeholder="Örn. 1450"></label>
+<label>Eski fiyat <span class="note" style="display:inline;font-weight:400">(indirim varsa; üstü çizili gösterilir)</span><input id="fEski" inputmode="decimal" placeholder="Örn. 1900"></label>
+<label>Etiket<select id="fTag" style="font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:4px;background:var(--bg)"><option value="">Etiket yok</option><option value="yeni">Yeni</option><option value="cok">Çok satan</option><option value="son">Son ürünler</option></select></label>
 <label>Kategori<input id="fCat" list="catList" maxlength="30" placeholder="Örn. Elbise"><datalist id="catList"></datalist></label>
 <label>Açıklama<textarea id="fDesc" rows="3" maxlength="1200" placeholder="Kumaş, kalıp, detaylar…"></textarea></label>
 </div>
@@ -98,13 +119,38 @@ const ok=(m,t)=>{m.className='msg ok';m.textContent=t;setTimeout(()=>{if(m.textC
 function showTab(t){
 tab=t;$('aEd').hidden=true;
 document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===t));
-['urun','magaza','font'].forEach(x=>$('t-'+x).hidden=x!==t);
+['urun','vitrin','magaza','font'].forEach(x=>$('t-'+x).hidden=x!==t);
+if(t==='vitrin')openVitrin();
 if(t==='urun')renderRows();
 if(t==='magaza'){const s=S.settings;$('sShop').value=s.shop;$('sSub').value=s.sub;$('sCur').value=s.cur;$('sWa').value=s.wa||'';$('sSideL').value=s.sideL!=null?s.sideL:'';$('sSideR').value=s.sideR!=null?s.sideR:'';$('stMsg').textContent=''}
 if(t==='font'){tmpFont=getFont(S.settings.font)[0];tmpAnim=S.settings.anim||'dalga';tmpYb=S.settings.yb||'yok';tmpTs=Object.assign({},K.TS0,S.settings.ts||{});fcat=getFont(tmpFont)[5];$('fMsg').textContent='';if(!fontsLoaded){for(let i=0;i<FONTS.length;i+=18)loadFonts(FONTS.slice(i,i+18));fontsLoaded=true}renderFonts()}
 scrollTo(0,0);
 }
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
+
+/* vitrin */
+const KS=[["yok", "Kapalı", "Ürünlerde süs yok"], ["altin", "Altın çerçeve", "İnce altın çift çizgi, köşelerde parlayan yıldızlar"], ["kurdele", "Hediye paketi", "Kırmızı kurdele çerçeve, üstte saten fiyonk"], ["cam", "Çam dalı", "Kartın üstünde kırmızı meyveli çam çelengi"], ["kar", "Kar yağışı", "Fotoğrafın üstüne kar yağar, altta kar birikir"], ["karkapak", "Kar kapağı", "Kartın üstünde damlayan kar örtüsü"], ["isik", "Işık zinciri", "Üst kenarda sırayla yanıp sönen ampuller"], ["top", "Asılı toplar", "Hafifçe sallanan kırmızı, altın, lacivert toplar"], ["etiket", "Hediye etiketi", "Köşede sallanan “Yeni Yıl 2027” etiketi"], ["ekose", "Ekose çerçeve", "Kırmızı-yeşil ekose kenar, üstte altın yıldız"], ["deco", "Lacivert-altın zarif", "Altın art deco köşeler ve yavaş bir parıltı"]];
+
+const OZ=[['hikaye','Hikâye kategorileri','Kategoriler Instagram hikâyesi gibi yuvarlak fotoğraflarla görünür'],['favori','Favoriler','Ürünlerde kalp işareti; müşteri favorilerini WhatsApp’tan tek seferde gönderebilir'],['siralama','Sıralama','Fiyata, indirime ve yeniliğe göre sıralama menüsü'],['hover','İkinci fotoğraf','Bilgisayarda ürünün üzerine gelince ikinci fotoğraf görünür'],['reveal','Kayarak beliren ürünler','Sayfa kaydıkça ürünler yumuşakça belirir'],['benzer','Benzer ürünler','Ürün sayfasının altında “Bunlar da hoşuna gidebilir” şeridi'],['son','Son baktıkların','Müşterinin baktığı ürünler sayfanın altında listelenir']];
+let vb=null;
+function openVitrin(){const s=S.settings;vb={ks:s.ks||'kurdele',afis:Object.assign({on:false,img:'',title:'',sub:'',btn:'',cat:''},s.afis||{}),oz:Object.assign({hikaye:true,favori:true,siralama:true,benzer:true,son:true,reveal:true,hover:true},s.oz||{})};
+$('vAnn').value=s.duyuru||'';$('vBnOn').checked=!!vb.afis.on;$('vBnSub').value=vb.afis.sub;$('vBnTitle').value=vb.afis.title;$('vBnBtn').value=vb.afis.btn;$('vBnCat').value=vb.afis.cat;
+const cs=[...new Set(S.products.map(p=>p.cat).filter(Boolean))];$('catList').innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join('');
+renderVitrin();$('vMsg').textContent=''}
+function renderVitrin(){
+$('vKs').innerHTML=KS.map(a=>`<button type="button" class="an" data-ks="${a[0]}" aria-pressed="${vb.ks===a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('');$('vKsS').textContent=(KS.find(a=>a[0]===vb.ks)||KS[0])[1];
+$('vOz').innerHTML=OZ.map(([k,n,d])=>`<label class="chk" style="align-items:flex-start"><input type="checkbox" data-oz="${k}" ${vb.oz[k]?'checked':''}><span><b style="font-weight:600">${n}</b><br><span class="note">${d}</span></span></label>`).join('');
+$('vBnImg').innerHTML=(okSrc(vb.afis.img)?`<div class="th" style="width:180px;height:100px"><img src="${esc(vb.afis.img)}" alt=""><button type="button" class="rm" id="vBnRm" aria-label="Kaldır">×</button></div>`:'')+`<label class="pick" style="width:180px;height:100px">+ Afiş fotoğrafı<input type="file" id="vBnFile" accept="image/jpeg,image/png,image/webp,image/*"></label>`;
+$('vBnFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('vMsg').className='msg';$('vMsg').textContent='Fotoğraf yükleniyor…';try{const r=await api.post({a:'yukle',pw:PW,b64:await shrink(f)});if(!okSrc(r.url))throw new Error('beklenmeyen cevap');vb.afis.img=r.url;vb.afis.on=true;$('vBnOn').checked=true;$('vMsg').textContent='';renderVitrin()}catch(err){$('vMsg').textContent='Fotoğraf yüklenemedi ('+err.message+')'}};
+if($('vBnRm'))$('vBnRm').onclick=()=>{vb.afis.img='';vb.afis.on=false;$('vBnOn').checked=false;renderVitrin()};
+const lines=$('vAnn').value.split('\n').filter(x=>x.trim()).length;$('vAnnS').textContent=lines?lines+' mesaj':'Kapalı';$('vBnS').textContent=$('vBnOn').checked&&vb.afis.img?'Açık':'Kapalı';
+}
+$('vKs').onclick=e=>{const b=e.target.closest('[data-ks]');if(!b)return;vb.ks=b.dataset.ks;renderVitrin();$('pv2').src='./?onizleme=1&ks='+vb.ks};
+$('vOz').onchange=e=>{const c=e.target.closest('[data-oz]');if(c)vb.oz[c.dataset.oz]=c.checked};
+$('vAnn').addEventListener('input',renderVitrin);$('vBnOn').onchange=renderVitrin;
+$('vSave').onclick=async()=>{const old=S.settings;vb.afis.on=$('vBnOn').checked;vb.afis.sub=$('vBnSub').value.trim();vb.afis.title=$('vBnTitle').value.trim();vb.afis.btn=$('vBnBtn').value.trim();vb.afis.cat=$('vBnCat').value.trim();
+S.settings=Object.assign({},old,{duyuru:$('vAnn').value.trim(),afis:vb.afis,oz:vb.oz,ks:vb.ks});
+if(await save($('vMsg'))){ok($('vMsg'),'Kaydedildi.');$('pv2').src='./?onizleme=1'}else S.settings=old};
 
 /* mağaza */
 $('stF').onsubmit=async e=>{e.preventDefault();const old=S.settings;
@@ -156,7 +202,7 @@ function openEditor(p){
 ed=p?JSON.parse(JSON.stringify(p)):{id:'p'+Date.now().toString(36),name:'',price:'',cat:'',desc:'',sizes:[],imgs:[],colors:[],soldout:false,isNew:true};
 ed.colors=(ed.colors||[]).filter(okCol);ed.sizes=ed.sizes||[];ed.imgs=(ed.imgs||[]).filter(okSrc);
 $('edT').textContent=ed.isNew?'Ürün ekle':'Ürünü düzenle';
-$('fName').value=ed.name;$('fPrice').value=ed.price;$('fCat').value=ed.cat||'';$('fDesc').value=ed.desc||'';$('fSold').checked=!!ed.soldout;
+$('fName').value=ed.name;$('fPrice').value=ed.price;$('fCat').value=ed.cat||'';$('fDesc').value=ed.desc||'';$('fSold').checked=!!ed.soldout;$('fEski').value=ed.eski||'';$('fTag').value=ed.etiket||'';
 $('fDel').hidden=!!ed.isNew;$('edMsg').textContent='';noPic=false;
 renderThumbs();renderSizes();renderCols();$('t-urun').hidden=true;$('aEd').hidden=false;scrollTo(0,0);
 }
@@ -192,7 +238,7 @@ catch(e){$('edMsg').textContent='Bu fotoğraf yüklenemedi ('+e.message+'). JPG 
 }
 $('edF').onsubmit=async e=>{e.preventDefault();
 if(!ed.imgs.length&&!noPic){$('edMsg').textContent='Fotoğraf eklemedin. Yine de kaydetmek için tekrar bas.';noPic=true;return}
-const p={id:ed.id,name:$('fName').value.trim(),price:$('fPrice').value.trim(),cat:$('fCat').value.trim(),desc:$('fDesc').value.trim(),sizes:ed.sizes,imgs:ed.imgs,colors:ed.colors,soldout:$('fSold').checked};
+const p={id:ed.id,eski:$('fEski').value.trim(),etiket:$('fTag').value,name:$('fName').value.trim(),price:$('fPrice').value.trim(),cat:$('fCat').value.trim(),desc:$('fDesc').value.trim(),sizes:ed.sizes,imgs:ed.imgs,colors:ed.colors,soldout:$('fSold').checked};
 const old=S.products.slice(),i=S.products.findIndex(x=>x.id===p.id);
 if(i>=0)S.products[i]=p;else S.products.unshift(p);
 if(await save($('edMsg'))){showTab('urun');ok($('lMsg'),'Kaydedildi.')}else S.products=old;
