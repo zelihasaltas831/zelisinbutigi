@@ -1,6 +1,6 @@
 /* Katalog ve yönetim sayfasının ortak parçaları */
 window.K = (() => {
-  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const okSrc = s => typeof s === 'string' && (/^img\/[\w-]+\.jpg$/.test(s) || /^https:\/\/lh3\.googleusercontent\.com\/d\/[\w-]+$/.test(s));
   const okCol = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
   const COLS = [['#111111', 'Siyah'], ['#ffffff', 'Beyaz'], ['#8c8c8c', 'Gri'], ['#1b2a4a', 'Lacivert'], ['#2f6fd6', 'Mavi'], ['#c62828', 'Kırmızı'], ['#f4a6c0', 'Pembe'], ['#d8c3a5', 'Bej'], ['#6d4c35', 'Kahverengi'], ['#2e7d4f', 'Yeşil']];
@@ -31,13 +31,33 @@ window.K = (() => {
   };
   const money = p => { const n = parseFloat(String(p).replace(/\./g, '').replace(',', '.')); return isNaN(n) ? null : n; };
   const price = (p, cur) => { if (!p.price) return ''; const n = money(p.price); return n === null ? p.price : n.toLocaleString('tr-TR') + ' ' + cur; };
+  // Eski telefonlar ve uygulama içi tarayıcılar için: zaman aşımı, bir kez yeniden deneme ve son iyi verinin yedeği
+  const CK = 'zb_katalog_v1';
+  const getOnce = () => new Promise((res, rej) => {
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const t = setTimeout(() => { if (ctl) ctl.abort(); rej(new Error('zaman aşımı')); }, 20000);
+    fetch(window.API_URL + '?t=' + Date.now(), ctl ? { signal: ctl.signal, credentials: 'omit' } : { credentials: 'omit' })
+      .then(r => r.text())
+      .then(tx => { clearTimeout(t); const d = JSON.parse(tx); if (d && d.hata) throw new Error(d.hata); res(d); })
+      .catch(e => { clearTimeout(t); rej(e); });
+  });
   const api = {
-    async get() {
-      const r = await fetch(window.API_URL + '?t=' + Date.now());
-      const d = await r.json(); if (d.hata) throw new Error(d.hata); return clean(d);
+    async get(useCache) {
+      let d;
+      try { d = await getOnce(); }
+      catch (e) {
+        try { d = await getOnce(); }
+        catch (e2) {
+          if (useCache) { try { const c = localStorage.getItem(CK); if (c) return clean(JSON.parse(c)); } catch (e3) {} }
+          throw e2;
+        }
+      }
+      if (useCache) { try { localStorage.setItem(CK, JSON.stringify(d)); } catch (e) {} }
+      return clean(d);
     },
+    cached() { try { const c = localStorage.getItem(CK); return c ? clean(JSON.parse(c)) : null; } catch (e) { return null; } },
     async post(body) {
-      const r = await fetch(window.API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+      const r = await fetch(window.API_URL, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
       const d = await r.json(); if (d.hata) throw new Error(d.hata); return d;
     }
   };

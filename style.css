@@ -1,6 +1,6 @@
 :root{color-scheme:light;--frame:#0b1a36;--bg:#fff;--tile:#eef1f6;--ink:#0b1a36;--mute:#5a6680;--brand:#0b1a36;--line:#d8dee8}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--frame);color:var(--ink);font:15px/1.45 Outfit,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--frame);color:var(--ink);font:15px/1.45 Outfit,system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;background:none;border:0;padding:0}
 button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
@@ -33,7 +33,7 @@ input,textarea{font-size:16px;width:100%;padding:11px 12px;border:1px solid var(
 .sk .ph{animation:pulse 1.4s infinite}
 @keyframes pulse{50%{opacity:.5}}
 
-.ov{position:fixed;inset:0;background:var(--bg);z-index:10;overflow:auto}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;-webkit-overflow-scrolling:touch;background:var(--bg);z-index:10;overflow:auto}
 .dt{max-width:1100px;margin:0 auto;padding:14px 16px 40px;display:grid;gap:22px}
 @media(min-width:800px){.dt{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;padding:22px 28px 60px;align-items:start}}
 .dtop{display:flex;justify-content:space-between;align-items:center;max-width:1100px;margin:0 auto;padding:12px 16px 0;font-size:14px}
@@ -44,7 +44,7 @@ input,textarea{font-size:16px;width:100%;padding:11px 12px;border:1px solid var(
 .strip img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;object-position:top;scroll-snap-align:start}
 .dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
 .dots i{width:18px;height:2px;background:var(--ink);opacity:.25}.dots i.on{opacity:1}
-.arw{position:absolute;top:50%;translate:0 -50%;width:40px;height:40px;background:var(--bg);opacity:.85}
+.arw{position:absolute;top:50%;margin-top:-20px;width:40px;height:40px;background:var(--bg);opacity:.85}
 .arw.p{left:8px}.arw.n{right:8px}
 .info h2{margin:0;font-size:clamp(28px,4vw,40px);font-weight:500;letter-spacing:-.03em;line-height:1.05}
 .info .price{font-size:20px;margin:8px 0 22px}
@@ -105,7 +105,7 @@ input,textarea{font-size:16px;width:100%;padding:11px 12px;border:1px solid var(
 .msg{font-size:14px;color:#b3261e;min-height:1em;margin:0}
 .msg.ok{color:#2e7d4f}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center}
-.busy{position:fixed;inset:0;background:rgba(11,26,54,.75);display:grid;place-items:center;color:#fff;font-size:18px;z-index:30}
+.busy{position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(11,26,54,.75);display:grid;place-items:center;color:#fff;font-size:18px;z-index:30}
 .login{max-width:380px;margin:12vh auto;background:var(--bg);padding:28px 22px;display:grid;gap:14px}
 @media(max-width:600px){.nav{grid-template-columns:1fr}.nav .c,.nav>div:last-child{display:none}}
 .ahead{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding-top:10px}
@@ -142,7 +142,7 @@ input,textarea{font-size:16px;width:100%;padding:11px 12px;border:1px solid var(
 .page{padding-bottom:96px}
 /* WhatsApp düğmesi animasyonu */
 .wa-f{isolation:isolate}
-.wa-f::before,.wa-f::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#1f9d55;z-index:-1;animation:waRing 2.4s ease-out infinite}
+.wa-f::before,.wa-f::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;border-radius:inherit;background:#1f9d55;z-index:-1;animation:waRing 2.4s ease-out infinite}
 .wa-f::after{animation-delay:1.2s}
 .wa-f svg{animation:waShake 4s ease-in-out infinite;transform-origin:50% 60%}
 .wa-f:hover::before,.wa-f:hover::after{animation-play-state:paused;opacity:0}
@@ -388,3 +388,12 @@ body{font-family:var(--bf,"Outfit"),system-ui,sans-serif}
 .ts input[type=range]{width:100%;padding:0;border:0;height:32px;accent-color:var(--ink)}
 .ts .presets{display:flex;gap:6px;flex-wrap:wrap}
 .ts .presets button{min-height:38px;padding:0 14px;border:1px solid var(--line);border-radius:99px;font-size:13px}
+
+/* Eski telefon tarayıcıları (aspect-ratio desteklemeyen iOS 14 ve eski Android) için yedek */
+@supports not (aspect-ratio:1/1){
+.ph{height:0;padding-top:133.33%}.ph img{position:absolute;top:0;left:0}
+[data-tema=atelier] .ph{padding-top:125%}[data-tema=galeri] .ph{padding-top:150%}
+[data-tema=tas] .grid>.it:first-child .ph{height:auto;padding-top:133.33%}
+.strip{height:133vw;max-height:80vh}
+.mq button{height:calc(clamp(110px,16vw,170px) * 1.333)}
+}
