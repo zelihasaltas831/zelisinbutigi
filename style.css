@@ -522,7 +522,6 @@ body{font-family:var(--bf,"Outfit"),system-ui,sans-serif}
 .muz:not(.on)::after{content:"";position:absolute;width:26px;height:2px;background:#e8c766;transform:rotate(-45deg);border-radius:2px}
 @keyframes muz{0%,100%{height:4px}50%{height:16px}}
 @media(prefers-reduced-motion:reduce){.muz-b i{animation:none;height:10px}}
-
 /* ====== KAYAN GÖRSEL SÜSLERİ (data-ms) ====== */
 [data-ms] .mq::before,[data-ms] .mq::after,[data-ms] .mq button::before,[data-ms] .mq button::after{pointer-events:none}
 [data-ms]:not([data-ms=yok]) .mq{position:relative}
@@ -573,7 +572,7 @@ body{font-family:var(--bf,"Outfit"),system-ui,sans-serif}
 [data-ms=top] .mq button:nth-child(even){margin-top:18px;animation-delay:-1.7s}
 [data-ms=top] .mq img{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 20%}
 [data-ms=top] .mq button::before{content:"";position:absolute;left:50%;top:-11px;width:20px;height:11px;margin-left:-10px;border-radius:3px 3px 1px 1px;background:linear-gradient(90deg,#9c7a2e,#f1d27a 45%,#9c7a2e);box-shadow:0 -1px 0 #7a5e20 inset}
-[data-ms=top] .mq button::after{content:"";position:absolute;left:50%;bottom:100%;width:1px;height:calc(36px + 11px);margin-bottom:0;background:#c9a24a;transform:translateY(-11px)}
+[data-ms=top] .mq button::after{content:"";position:absolute;left:50%;bottom:100%;width:1px;height:calc(36px + 11px);margin-bottom:0;background:linear-gradient(rgba(201,162,74,0),#c9a24a 55%);transform:translateY(-11px)}
 [data-ms=top] .mq button:nth-child(even)::after{height:calc(54px + 11px)}
 @supports not (aspect-ratio:1/1){[data-ms=top] .mq button{height:calc(clamp(108px,14vw,150px) * 1.333)}}
 /* 9 yıldızlı gece */
@@ -591,9 +590,9 @@ body{font-family:var(--bf,"Outfit"),system-ui,sans-serif}
 
 /* ====== KAYAN GÖRSEL ARKA PLANLARI (data-mb) ====== */
 .mqb{display:none}
-[data-mb]:not([data-mb=yok]) .mq{position:relative;border-radius:16px}
+[data-mb]:not([data-mb=yok]) .mq{position:relative}
 [data-mb]:not([data-mb=yok])[data-ms=yok] .mq{padding:20px 0}
-html:where([data-mb]:not([data-mb=yok])) .mqb{display:block;position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+html:where([data-mb]:not([data-mb=yok])) .mqb{display:block;position:absolute;inset:0;overflow:hidden;z-index:0;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 18%,#000 48%,#000 90%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,rgba(0,0,0,.35) 18%,#000 48%,#000 90%,transparent 100%)}
 html:where([data-mb]:not([data-mb=yok])) .mqb::before,html:where([data-mb]:not([data-mb=yok])) .mqb::after{content:"";position:absolute;inset:0}
 [data-mb]:not([data-mb=yok]) .mq-t{position:relative;z-index:1}
 /* 1 yıldızlı gece */
