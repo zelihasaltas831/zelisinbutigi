@@ -18,7 +18,7 @@
 <div class="page">
 <div class="ann" id="ann" hidden><div class="ann-t" id="annT"></div></div>
 <header class="nav"><div></div><div class="c" id="logo"></div><div></div></header>
-<div class="hero"><h1 id="shop"></h1><span id="sub"></span><nav class="cats" id="cats" aria-label="Kategoriler"></nav><div class="mq" id="mq" hidden aria-label="Öne çıkan ürünler"><div class="mq-t" id="mqT"></div></div></div>
+<div class="hero"><h1 id="shop"></h1><span id="sub"></span><nav class="cats" id="cats" aria-label="Kategoriler"></nav><div class="mq" id="mq" hidden aria-label="Öne çıkan ürünler"><div class="mqb" aria-hidden="true"></div><div class="mq-t" id="mqT"></div></div></div>
 <section class="banner" id="banner" hidden></section>
 <div class="tools" id="tools"><span id="count"></span><div class="tools-r"><button class="favb" id="favBtn" hidden aria-pressed="false"><span class="hrt">♡</span> Favorilerim <b id="favN">0</b></button><label class="sort" id="sortW" hidden><span>Sırala</span><select id="sort"><option value="">Önerilen</option><option value="yeni">Yeni gelenler</option><option value="ind">İndirimdekiler</option><option value="az">Fiyat: artan</option><option value="za">Fiyat: azalan</option></select></label></div></div>
 <main class="grid" id="grid"></main><p class="empty" id="empty" hidden></p>
@@ -60,6 +60,7 @@ const pr=p=>price(p,S.settings.cur);
 $('grid').innerHTML=Array.from({length:8},()=>'<div class="it sk"><div class="ph"></div></div>').join('');
 
 function renderHead(){
+document.documentElement.dataset.mb=new URLSearchParams(location.search).get('mb')||S.settings.mb||'yok';
 document.documentElement.dataset.ms=new URLSearchParams(location.search).get('ms')||S.settings.ms||'top';
 document.documentElement.dataset.ks=new URLSearchParams(location.search).get('ks')||S.settings.ks||'kurdele';
 const q=new URLSearchParams(location.search).get('tema');

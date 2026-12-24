@@ -30,6 +30,7 @@
 <label>Düğmeye basınca açılacak kategori<input id="vBnCat" list="catList" maxlength="30" placeholder="Boş bırakırsan tüm ürünler"></label>
 </div></details>
 <details class="acc" open><summary>Kayan görsel süsleri <span id="vMsS"></span></summary><div class="ts"><p class="note">Başlığın altında kayan fotoğraf şeridini süsler. Seçince önizlemede hemen görünür.</p><div class="anims ybs" id="vMs"></div></div></details>
+<details class="acc" open><summary>Kayan görsel arka planı <span id="vMbS"></span></summary><div class="ts"><p class="note">Kayan fotoğrafların arkasına hareketli bir yılbaşı arka planı koyar.</p><div class="anims ybs" id="vMb"></div></div></details>
 <details class="acc" open><summary>Ürün süsleri <span id="vKsS"></span></summary><div class="ts"><p class="note">Ürün kartlarının etrafına yılbaşı süsü ekler. Seçince önizlemede hemen görünür.</p><div class="anims ybs" id="vKs"></div></div></details>
 <details class="acc" open><summary>Yılbaşı müziği <span id="vMzS"></span></summary><div class="ts"><label class="chk" style="align-items:flex-start"><input type="checkbox" id="vMz"><span><b style="font-weight:600">Müzik çalsın</b><br><span class="note">Müşteri sayfada ilk dokunduğunda kısık sesle müzik başlar. Sol alttaki düğmeyle kapatabilir.</span></span></label></div></details>
 <details class="acc" open><summary>Özellikler</summary><div class="ts" id="vOz"></div></details>
@@ -131,16 +132,18 @@ scrollTo(0,0);
 document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)};
 
 /* vitrin */
+const MB=[["yok", "Kapalı", "Arka plan boş, sade"], ["gece", "Yıldızlı gece", "Lacivert gökyüzü, parlayan yıldızlar, kayan yıldız"], ["kis", "Kış masalı", "Açık mavi gökyüzü, kar yağışı, karlı tepeler ve çamlar"], ["bokeh", "Altın ışıklar", "Koyu zemin üstünde bulanık, parlayan altın ışıklar"], ["kadife", "Kırmızı kadife", "Koyu kırmızı kadife, altın simler ve parıltı"], ["konfeti", "Altın konfeti", "Krem zemin, yavaşça düşen altın ve renkli konfeti"], ["aurora", "Kuzey ışıkları", "Gece gökyüzünde dalgalanan yeşil-mor ışıklar"], ["somine", "Sıcak şömine", "Sıcak turuncu ışık, uçuşan kıvılcımlar"], ["desen", "Lacivert-altın desen", "Lacivert zemin, yavaş kayan altın kar taneleri deseni"], ["orman", "Çam ormanı", "Karlı orman manzarası yavaşça kayar"], ["simli", "Simli gece", "Mor-lacivert zemin, ışıldayan simler"]];
 const MS=[["yok", "Kapalı", "Kayan görsellerde süs yok"], ["polaroid", "Fotoğraf ipi", "Mandallarla ipe asılı polaroid fotoğraflar"], ["film", "Film şeridi", "Delikli siyah film şeridi gibi"], ["isik", "Işık zinciri", "Şeridin üstünde yanıp sönen ampuller"], ["cam", "Çam çelengi", "Üstte ve altta meyveli çam dalları"], ["kar", "Karlı vitrin", "Kar yağar, fotoğrafların üstünde kar birikir"], ["altin", "Altın galeri", "Müze gibi altın çerçeveler, aralarda yıldız"], ["kurdele", "Hediye kutusu", "Kırmızı kurdele ve fiyonklu hediye paketleri"], ["top", "Yılbaşı topları", "Fotoğraflar ipe asılı yuvarlak süs topları olur"], ["gece", "Yıldızlı gece", "Lacivert gökyüzü, parlayan yıldızlar"], ["pul", "Posta pulu", "Tırtıklı kenarlı pul, “Yeni Yıl 2027” damgası"]];
 const KS=[["yok", "Kapalı", "Ürünlerde süs yok"], ["altin", "Altın çerçeve", "İnce altın çift çizgi, köşelerde parlayan yıldızlar"], ["kurdele", "Hediye paketi", "Kırmızı kurdele çerçeve, üstte saten fiyonk"], ["cam", "Çam dalı", "Kartın üstünde kırmızı meyveli çam çelengi"], ["kar", "Kar yağışı", "Fotoğrafın üstüne kar yağar, altta kar birikir"], ["karkapak", "Kar kapağı", "Kartın üstünde damlayan kar örtüsü"], ["isik", "Işık zinciri", "Üst kenarda sırayla yanıp sönen ampuller"], ["top", "Asılı toplar", "Hafifçe sallanan kırmızı, altın, lacivert toplar"], ["etiket", "Hediye etiketi", "Köşede sallanan “Yeni Yıl 2027” etiketi"], ["ekose", "Ekose çerçeve", "Kırmızı-yeşil ekose kenar, üstte altın yıldız"], ["deco", "Lacivert-altın zarif", "Altın art deco köşeler ve yavaş bir parıltı"]];
 
 const OZ=[['hikaye','Hikâye kategorileri','Kategoriler Instagram hikâyesi gibi yuvarlak fotoğraflarla görünür'],['favori','Favoriler','Ürünlerde kalp işareti; müşteri favorilerini WhatsApp’tan tek seferde gönderebilir'],['siralama','Sıralama','Fiyata, indirime ve yeniliğe göre sıralama menüsü'],['hover','İkinci fotoğraf','Bilgisayarda ürünün üzerine gelince ikinci fotoğraf görünür'],['reveal','Kayarak beliren ürünler','Sayfa kaydıkça ürünler yumuşakça belirir'],['benzer','Benzer ürünler','Ürün sayfasının altında “Bunlar da hoşuna gidebilir” şeridi'],['son','Son baktıkların','Müşterinin baktığı ürünler sayfanın altında listelenir']];
 let vb=null;
-function openVitrin(){const s=S.settings;vb={ms:s.ms||'top',muzik:s.muzik!==false,ks:s.ks||'kurdele',afis:Object.assign({on:false,img:'',title:'',sub:'',btn:'',cat:''},s.afis||{}),oz:Object.assign({hikaye:true,favori:true,siralama:true,benzer:true,son:true,reveal:true,hover:true},s.oz||{})};
+function openVitrin(){const s=S.settings;vb={mb:s.mb||'yok',ms:s.ms||'top',muzik:s.muzik!==false,ks:s.ks||'kurdele',afis:Object.assign({on:false,img:'',title:'',sub:'',btn:'',cat:''},s.afis||{}),oz:Object.assign({hikaye:true,favori:true,siralama:true,benzer:true,son:true,reveal:true,hover:true},s.oz||{})};
 $('vAnn').value=s.duyuru||'';$('vBnOn').checked=!!vb.afis.on;$('vBnSub').value=vb.afis.sub;$('vBnTitle').value=vb.afis.title;$('vBnBtn').value=vb.afis.btn;$('vBnCat').value=vb.afis.cat;
 const cs=[...new Set(S.products.map(p=>p.cat).filter(Boolean))];$('catList').innerHTML=cs.map(c=>`<option value="${esc(c)}">`).join('');
 renderVitrin();$('vMsg').textContent=''}
 function renderVitrin(){
+$('vMb').innerHTML=MB.map(a=>`<button type="button" class="an" data-mb="${a[0]}" aria-pressed="${vb.mb===a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('');$('vMbS').textContent=(MB.find(a=>a[0]===vb.mb)||MB[0])[1];
 $('vMs').innerHTML=MS.map(a=>`<button type="button" class="an" data-ms="${a[0]}" aria-pressed="${vb.ms===a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('');$('vMsS').textContent=(MS.find(a=>a[0]===vb.ms)||MS[0])[1];
 $('vMz').checked=vb.muzik;$('vMzS').textContent=vb.muzik?'Açık':'Kapalı';
 $('vKs').innerHTML=KS.map(a=>`<button type="button" class="an" data-ks="${a[0]}" aria-pressed="${vb.ks===a[0]}"><b>${a[1]}</b><small>${a[2]}</small></button>`).join('');$('vKsS').textContent=(KS.find(a=>a[0]===vb.ks)||KS[0])[1];
@@ -151,13 +154,14 @@ if($('vBnRm'))$('vBnRm').onclick=()=>{vb.afis.img='';vb.afis.on=false;$('vBnOn')
 const lines=$('vAnn').value.split('\n').filter(x=>x.trim()).length;$('vAnnS').textContent=lines?lines+' mesaj':'Kapalı';$('vBnS').textContent=$('vBnOn').checked&&vb.afis.img?'Açık':'Kapalı';
 }
 $('vMz').onchange=e=>{vb.muzik=e.target.checked;renderVitrin()};
-const pvGo=()=>{$('pv2').src='./?onizleme=1&ks='+vb.ks+'&ms='+vb.ms};
+const pvGo=()=>{$('pv2').src='./?onizleme=1&ks='+vb.ks+'&ms='+vb.ms+'&mb='+vb.mb};
+$('vMb').onclick=e=>{const b=e.target.closest('[data-mb]');if(!b)return;vb.mb=b.dataset.mb;renderVitrin();pvGo()};
 $('vKs').onclick=e=>{const b=e.target.closest('[data-ks]');if(!b)return;vb.ks=b.dataset.ks;renderVitrin();pvGo()};
 $('vMs').onclick=e=>{const b=e.target.closest('[data-ms]');if(!b)return;vb.ms=b.dataset.ms;renderVitrin();pvGo()};
 $('vOz').onchange=e=>{const c=e.target.closest('[data-oz]');if(c)vb.oz[c.dataset.oz]=c.checked};
 $('vAnn').addEventListener('input',renderVitrin);$('vBnOn').onchange=renderVitrin;
 $('vSave').onclick=async()=>{const old=S.settings;vb.afis.on=$('vBnOn').checked;vb.afis.sub=$('vBnSub').value.trim();vb.afis.title=$('vBnTitle').value.trim();vb.afis.btn=$('vBnBtn').value.trim();vb.afis.cat=$('vBnCat').value.trim();
-S.settings=Object.assign({},old,{duyuru:$('vAnn').value.trim(),afis:vb.afis,oz:vb.oz,ks:vb.ks,ms:vb.ms,muzik:vb.muzik});
+S.settings=Object.assign({},old,{duyuru:$('vAnn').value.trim(),afis:vb.afis,oz:vb.oz,ks:vb.ks,ms:vb.ms,mb:vb.mb,muzik:vb.muzik});
 if(await save($('vMsg'))){ok($('vMsg'),'Kaydedildi.');$('pv2').src='./?onizleme=1'}else S.settings=old};
 
 /* mağaza */
